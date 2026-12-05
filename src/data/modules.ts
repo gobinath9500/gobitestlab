@@ -79,9 +79,9 @@ export const LAB_MODULES: LabModule[] = [
     path: '/ecommerce-lab',
     title: 'E-commerce Lab',
     description:
-      'Product listing, cart, checkout and order-flow scenarios that mirror real online stores.',
+      'Product search, stock-aware cart flows, coupons, local checkout and order confirmation.',
     icon: CreditCard,
-    status: 'coming-soon',
+    status: 'live',
     accent: 'from-indigo-500 to-blue-400',
   },
   {
@@ -89,9 +89,9 @@ export const LAB_MODULES: LabModule[] = [
     path: '/date-time-lab',
     title: 'Date & Time Lab',
     description:
-      'Date pickers, time inputs, range selection and timezone handling practice for tricky automation flows.',
+      'Date boundaries, range validation, time formats and combined local date-time practice.',
     icon: CalendarClock,
-    status: 'coming-soon',
+    status: 'live',
     accent: 'from-cyan-500 to-sky-400',
   },
   {
@@ -99,9 +99,9 @@ export const LAB_MODULES: LabModule[] = [
     path: '/search-dropdown-lab',
     title: 'Search & Dropdown Lab',
     description:
-      'Autocomplete search boxes, single and multi-select dropdowns and typeahead interaction scenarios.',
+      'Case-insensitive search, keyboard autocomplete, multi-select and dependent location dropdowns.',
     icon: Search,
-    status: 'coming-soon',
+    status: 'live',
     accent: 'from-teal-500 to-emerald-400',
   },
   {
@@ -109,9 +109,9 @@ export const LAB_MODULES: LabModule[] = [
     path: '/interactive-elements-lab',
     title: 'Interactive Elements Lab',
     description:
-      'Sliders, toggles, accordions, tabs, drag handles and other tricky interactive widgets to automate.',
+      'Interactive buttons, selections, tabs, accordions, accessible drag-and-drop, sliders and dynamic elements.',
     icon: MousePointerClick,
-    status: 'coming-soon',
+    status: 'live',
     accent: 'from-blue-600 to-violet-500',
   },
   {
@@ -119,9 +119,9 @@ export const LAB_MODULES: LabModule[] = [
     path: '/api-testing-lab',
     title: 'API Testing Lab',
     description:
-      'UI helpers to practise API-driven flows, response states, loading, empty and error handling scenarios.',
+      'A local mock API request builder with CRUD endpoints, validation, responses and request history.',
     icon: Database,
-    status: 'coming-soon',
+    status: 'live',
     accent: 'from-fuchsia-500 to-rose-400',
   },
 ];
