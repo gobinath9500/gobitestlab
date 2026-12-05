@@ -1,10 +1,12 @@
-import { useState, type ChangeEvent, type FocusEvent, type FormEvent } from 'react';
+import { useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
   CircleAlert,
+  Eye,
+  EyeOff,
   FileText,
   RotateCcw,
   Send,
@@ -19,9 +21,14 @@ interface FormValues {
   gender: string;
   skills: string[];
   country: string;
+  department: string[];
   dob: string;
+  appointmentDate: string;
   address: string;
   terms: boolean;
+  numericInput: string;
+  alphaInput: string;
+  specialInput: string;
 }
 
 type FormErrors = Partial<Record<keyof FormValues, string>>;
@@ -35,15 +42,22 @@ const INITIAL_VALUES: FormValues = {
   gender: '',
   skills: [],
   country: '',
+  department: [],
   dob: '',
+  appointmentDate: '',
   address: '',
   terms: false,
+  numericInput: '',
+  alphaInput: '',
+  specialInput: '',
 };
 
 const NAME_MIN = 3;
 const NAME_MAX = 50;
 const ADDRESS_MIN = 10;
 const ADDRESS_MAX = 200;
+const PHONE_MIN = 10;
+const PHONE_MAX = 15;
 
 const GENDERS = [
   { value: 'male', label: 'Male' },
@@ -74,6 +88,16 @@ const COUNTRIES = [
   'Netherlands',
 ];
 
+const DEPARTMENTS = [
+  'Quality Assurance',
+  'Development',
+  'Product',
+  'Design',
+  'DevOps',
+  'Security',
+  'Support',
+];
+
 const SCENARIOS: { kind: string; tone: string; items: string[] }[] = [
   {
     kind: 'Positive scenarios',
@@ -81,9 +105,10 @@ const SCENARIOS: { kind: string; tone: string; items: string[] }[] = [
     items: [
       'Submit the form with every field filled with valid data.',
       'Use a name of exactly 3 and exactly 50 characters.',
-      'Enter a 10-digit phone number with spaces or dashes.',
-      'Submit with all four password rules satisfied.',
-      'Select multiple skills and verify all are submitted.',
+      'Enter a phone number with 10 to 15 digits.',
+      'Submit with all four password rules satisfied and matching confirmation.',
+      'Select multiple skills and departments and verify all are submitted.',
+      'Pick a past date of birth and a future appointment date.',
     ],
   },
   {
@@ -92,9 +117,11 @@ const SCENARIOS: { kind: string; tone: string; items: string[] }[] = [
     items: [
       'Submit the empty form and verify all required errors appear.',
       'Enter an email without "@" or without a domain.',
-      'Enter 9 or 11 digits in the phone field.',
+      'Enter 9 digits or 16 digits in the phone field.',
+      'Type letters in the numbers-only field or digits in the letters-only field.',
       'Use a password missing one of the four required rules.',
       'Make confirm password differ from password.',
+      'Pick a future date of birth or a past appointment date.',
       'Submit without accepting the terms and conditions.',
     ],
   },
@@ -104,9 +131,10 @@ const SCENARIOS: { kind: string; tone: string; items: string[] }[] = [
     items: [
       'Full name with 2 characters (invalid) and 3 characters (valid).',
       'Full name with 50 characters (valid) and 51 characters (invalid).',
-      'Address with 9 characters (invalid) and 10 characters (valid).',
+      'Phone with 9 digits (invalid), 10 digits (valid) and 15 digits (valid).',
       'Password with exactly 8 characters including all rules.',
       'Date of birth set to today (invalid) and yesterday (valid).',
+      'Appointment date set to today (invalid) and tomorrow (valid).',
     ],
   },
 ];
@@ -133,7 +161,10 @@ function validateField(field: keyof FormValues, values: FormValues): string | un
     case 'phone': {
       const value = values.phone.trim();
       if (!value) return 'Phone number is required.';
-      if (!/^\d{10}$/.test(digitsOnly(value))) return 'Phone number must be exactly 10 digits.';
+      if (/[A-Za-z]/.test(value)) return 'Phone number must not contain alphabetic characters.';
+      const digits = digitsOnly(value);
+      if (digits.length < PHONE_MIN) return `Phone number must be at least ${PHONE_MIN} digits.`;
+      if (digits.length > PHONE_MAX) return `Phone number must be at most ${PHONE_MAX} digits.`;
       return undefined;
     }
     case 'password': {
@@ -159,6 +190,10 @@ function validateField(field: keyof FormValues, values: FormValues): string | un
       if (values.skills.length === 0) return 'Please select at least one skill.';
       return undefined;
     }
+    case 'department': {
+      if (values.department.length === 0) return 'Please select at least one department.';
+      return undefined;
+    }
     case 'country': {
       if (!values.country) return 'Please select a country.';
       return undefined;
@@ -172,6 +207,15 @@ function validateField(field: keyof FormValues, values: FormValues): string | un
       if (dob >= today) return 'Date of birth must be in the past.';
       return undefined;
     }
+    case 'appointmentDate': {
+      if (!values.appointmentDate) return 'Appointment date is required.';
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const appointment = new Date(`${values.appointmentDate}T00:00:00`);
+      if (Number.isNaN(appointment.getTime())) return 'Please enter a valid date.';
+      if (appointment <= today) return 'Appointment date must be in the future.';
+      return undefined;
+    }
     case 'address': {
       const value = values.address.trim();
       if (!value) return 'Address is required.';
@@ -183,6 +227,24 @@ function validateField(field: keyof FormValues, values: FormValues): string | un
     }
     case 'terms': {
       if (!values.terms) return 'You must accept the terms and conditions.';
+      return undefined;
+    }
+    case 'numericInput': {
+      const value = values.numericInput.trim();
+      if (!value) return 'Numeric input is required.';
+      if (!/^\d+$/.test(value)) return 'Numbers only are allowed.';
+      return undefined;
+    }
+    case 'alphaInput': {
+      const value = values.alphaInput.trim();
+      if (!value) return 'Letters only input is required.';
+      if (!/^[A-Za-z]+$/.test(value)) return 'Letters only are allowed.';
+      return undefined;
+    }
+    case 'specialInput': {
+      const value = values.specialInput.trim();
+      if (!value) return 'Special character input is required.';
+      if (!/[^A-Za-z0-9]/.test(value)) return 'Input must contain at least one special character.';
       return undefined;
     }
     default:
@@ -228,11 +290,28 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   );
 }
 
-function SectionTitle({ children }: { children: string }) {
+function SectionTitle({ children, id }: { children: string; id?: string }) {
   return (
-    <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{children}</h2>
+    <h2 id={id} className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+      {children}
+    </h2>
   );
 }
+
+function SectionDescription({ children }: { children: ReactNode }) {
+  return <p className="mt-1 text-sm text-slate-500">{children}</p>;
+}
+
+type TextField =
+  | 'fullName'
+  | 'email'
+  | 'phone'
+  | 'password'
+  | 'confirmPassword'
+  | 'address'
+  | 'numericInput'
+  | 'alphaInput'
+  | 'specialInput';
 
 export default function FormValidationLab() {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
@@ -240,6 +319,7 @@ export default function FormValidationLab() {
   const [submitted, setSubmitted] = useState(false);
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [success, setSuccess] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const errors = validateAll(values);
   const showError = (field: keyof FormValues): string | undefined =>
@@ -251,8 +331,7 @@ export default function FormValidationLab() {
   };
 
   const handleTextChange =
-    (field: 'fullName' | 'email' | 'phone' | 'password' | 'confirmPassword' | 'address') =>
-    (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    (field: TextField) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       setValue(field, e.target.value);
 
   const handleBlur = (field: keyof FormValues) => () =>
@@ -270,6 +349,14 @@ export default function FormValidationLab() {
       : values.skills.filter((s) => s !== skill);
     setValue('skills', next);
     setTouched((prev) => ({ ...prev, skills: true }));
+  };
+
+  const handleDepartment = (e: ChangeEvent<HTMLSelectElement>) => {
+    setValue(
+      'department',
+      Array.from(e.target.selectedOptions, (option) => option.value),
+    );
+    setTouched((prev) => ({ ...prev, department: true }));
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -293,9 +380,14 @@ export default function FormValidationLab() {
     setSubmitted(false);
     setSubmitAttempted(false);
     setSuccess(null);
+    setShowPassword(false);
   };
 
+  const togglePasswordVisibility = () => setShowPassword((prev) => !prev);
+
   const fieldCount = Object.keys(errors).length;
+  const todayISO = new Date().toISOString().slice(0, 10);
+  const tomorrowISO = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
 
   return (
     <div data-testid="form-validation-lab-page">
@@ -317,9 +409,9 @@ export default function FormValidationLab() {
                 Form Validation Lab
               </h1>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-                A complete registration-style form covering required fields, length limits, format
-                rules, matching passwords, radio groups, checkbox groups, dropdowns, date pickers
-                and a required consent checkbox.
+                Practice required fields, length limits, format rules, character-type restrictions,
+                matching passwords, radio groups, checkbox groups, single and multi-select
+                dropdowns, past/future date rules and form submission handling.
               </p>
             </div>
           </div>
@@ -357,33 +449,124 @@ export default function FormValidationLab() {
             </div>
           )}
 
-          {/* Personal details */}
-          <SectionTitle>Personal details</SectionTitle>
-          <div className="mt-4 grid gap-5 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <label htmlFor="fullName" className="block text-sm font-medium text-slate-700">
-                Full Name <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="fullName"
-                name="fullName"
-                type="text"
-                autoComplete="name"
-                placeholder="e.g. Gobinath Palaniyandi"
-                value={values.fullName}
-                onChange={handleTextChange('fullName')}
-                onBlur={handleBlur('fullName')}
-                aria-invalid={Boolean(showError('fullName'))}
-                aria-describedby={showError('fullName') ? 'error-fullName' : 'hint-fullName'}
-                className={`mt-1.5 ${inputClass(Boolean(showError('fullName')))}`}
-              />
-              <p id="hint-fullName" className="mt-1.5 text-xs text-slate-400">
-                Between {NAME_MIN} and {NAME_MAX} characters.
-              </p>
-              <FieldError id="error-fullName" message={showError('fullName')} />
+          {/* Text inputs */}
+          <section data-testid="section-text-inputs" aria-labelledby="heading-text-inputs">
+            <div className="mb-4">
+              <SectionTitle id="heading-text-inputs">Text inputs</SectionTitle>
+              <SectionDescription>
+                Required entry, minimum and maximum length, and character-type rules: numbers only,
+                letters only and special characters.
+              </SectionDescription>
             </div>
+            <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="sm:col-span-2 lg:col-span-3">
+                <label htmlFor="fullName" className="block text-sm font-medium text-slate-700">
+                  Full Name <span className="text-red-500">*</span>
+                </label>
+                <input
+                  id="fullName"
+                  name="fullName"
+                  type="text"
+                  autoComplete="name"
+                  placeholder="e.g. Gobinath Palaniyandi"
+                  value={values.fullName}
+                  onChange={handleTextChange('fullName')}
+                  onBlur={handleBlur('fullName')}
+                  data-testid="field-fullName"
+                  aria-invalid={Boolean(showError('fullName'))}
+                  aria-describedby={showError('fullName') ? 'error-fullName' : 'hint-fullName'}
+                  className={`mt-1.5 ${inputClass(Boolean(showError('fullName')))}`}
+                />
+                <p id="hint-fullName" className="mt-1.5 text-xs text-slate-400">
+                  Between {NAME_MIN} and {NAME_MAX} characters.
+                </p>
+                <FieldError id="error-fullName" message={showError('fullName')} />
+              </div>
 
-            <div>
+              <div>
+                <label htmlFor="numericInput" className="block text-sm font-medium text-slate-700">
+                  Numbers Only <span className="text-red-500">*</span>
+                </label>
+                <input
+                  id="numericInput"
+                  name="numericInput"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder="e.g. 12345"
+                  value={values.numericInput}
+                  onChange={handleTextChange('numericInput')}
+                  onBlur={handleBlur('numericInput')}
+                  data-testid="field-numericInput"
+                  aria-invalid={Boolean(showError('numericInput'))}
+                  aria-describedby={showError('numericInput') ? 'error-numericInput' : 'hint-numericInput'}
+                  className={`mt-1.5 ${inputClass(Boolean(showError('numericInput')))}`}
+                />
+                <p id="hint-numericInput" className="mt-1.5 text-xs text-slate-400">
+                  Digits 0-9 only.
+                </p>
+                <FieldError id="error-numericInput" message={showError('numericInput')} />
+              </div>
+
+              <div>
+                <label htmlFor="alphaInput" className="block text-sm font-medium text-slate-700">
+                  Letters Only <span className="text-red-500">*</span>
+                </label>
+                <input
+                  id="alphaInput"
+                  name="alphaInput"
+                  type="text"
+                  autoComplete="off"
+                  placeholder="e.g. QAEngineer"
+                  value={values.alphaInput}
+                  onChange={handleTextChange('alphaInput')}
+                  onBlur={handleBlur('alphaInput')}
+                  data-testid="field-alphaInput"
+                  aria-invalid={Boolean(showError('alphaInput'))}
+                  aria-describedby={showError('alphaInput') ? 'error-alphaInput' : 'hint-alphaInput'}
+                  className={`mt-1.5 ${inputClass(Boolean(showError('alphaInput')))}`}
+                />
+                <p id="hint-alphaInput" className="mt-1.5 text-xs text-slate-400">
+                  Letters A-Z only.
+                </p>
+                <FieldError id="error-alphaInput" message={showError('alphaInput')} />
+              </div>
+
+              <div>
+                <label htmlFor="specialInput" className="block text-sm font-medium text-slate-700">
+                  Special Characters <span className="text-red-500">*</span>
+                </label>
+                <input
+                  id="specialInput"
+                  name="specialInput"
+                  type="text"
+                  autoComplete="off"
+                  placeholder="e.g. Code#2026"
+                  value={values.specialInput}
+                  onChange={handleTextChange('specialInput')}
+                  onBlur={handleBlur('specialInput')}
+                  data-testid="field-specialInput"
+                  aria-invalid={Boolean(showError('specialInput'))}
+                  aria-describedby={showError('specialInput') ? 'error-specialInput' : 'hint-specialInput'}
+                  className={`mt-1.5 ${inputClass(Boolean(showError('specialInput')))}`}
+                />
+                <p id="hint-specialInput" className="mt-1.5 text-xs text-slate-400">
+                  At least one special character required.
+                </p>
+                <FieldError id="error-specialInput" message={showError('specialInput')} />
+              </div>
+            </div>
+          </section>
+
+          {/* Email */}
+          <section data-testid="section-email" aria-labelledby="heading-email">
+            <div className="mb-4">
+              <SectionTitle id="heading-email">Email</SectionTitle>
+              <SectionDescription>
+                Accepts only a correctly formatted email address: local part, "@" and a domain.
+              </SectionDescription>
+            </div>
+            <div className="mt-4">
               <label htmlFor="email" className="block text-sm font-medium text-slate-700">
                 Email <span className="text-red-500">*</span>
               </label>
@@ -396,14 +579,25 @@ export default function FormValidationLab() {
                 value={values.email}
                 onChange={handleTextChange('email')}
                 onBlur={handleBlur('email')}
+                data-testid="field-email"
                 aria-invalid={Boolean(showError('email'))}
                 aria-describedby={showError('email') ? 'error-email' : undefined}
                 className={`mt-1.5 ${inputClass(Boolean(showError('email')))}`}
               />
               <FieldError id="error-email" message={showError('email')} />
             </div>
+          </section>
 
-            <div>
+          {/* Phone */}
+          <section data-testid="section-phone" aria-labelledby="heading-phone">
+            <div className="mb-4">
+              <SectionTitle id="heading-phone">Phone number</SectionTitle>
+              <SectionDescription>
+                Digits only (spaces and dashes are ignored), between {PHONE_MIN} and {PHONE_MAX}
+                digits; alphabetic characters are rejected.
+              </SectionDescription>
+            </div>
+            <div className="mt-4">
               <label htmlFor="phone" className="block text-sm font-medium text-slate-700">
                 Phone Number <span className="text-red-500">*</span>
               </label>
@@ -417,40 +611,59 @@ export default function FormValidationLab() {
                 value={values.phone}
                 onChange={handleTextChange('phone')}
                 onBlur={handleBlur('phone')}
+                data-testid="field-phone"
                 aria-invalid={Boolean(showError('phone'))}
                 aria-describedby={showError('phone') ? 'error-phone' : 'hint-phone'}
                 className={`mt-1.5 ${inputClass(Boolean(showError('phone')))}`}
               />
               <p id="hint-phone" className="mt-1.5 text-xs text-slate-400">
-                Exactly 10 digits, spaces and dashes are ignored.
+                Between {PHONE_MIN} and {PHONE_MAX} digits.
               </p>
               <FieldError id="error-phone" message={showError('phone')} />
             </div>
-          </div>
+          </section>
 
           {/* Security */}
-          <div className="mt-8">
-            <SectionTitle>Security</SectionTitle>
+          <section data-testid="section-password" aria-labelledby="heading-password">
+            <div className="mb-4">
+              <SectionTitle id="heading-password">Password &amp; confirmation</SectionTitle>
+              <SectionDescription>
+                At least 8 characters with one uppercase letter, one lowercase letter, one number
+                and one special character. Confirmation must match. Visibility can be toggled.
+              </SectionDescription>
+            </div>
             <div className="mt-4 grid gap-5 sm:grid-cols-2">
               <div>
                 <label htmlFor="password" className="block text-sm font-medium text-slate-700">
                   Password <span className="text-red-500">*</span>
                 </label>
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  autoComplete="new-password"
-                  placeholder="Enter a strong password"
-                  value={values.password}
-                  onChange={handleTextChange('password')}
-                  onBlur={handleBlur('password')}
-                  aria-invalid={Boolean(showError('password'))}
-                  aria-describedby={
-                    showError('password') ? 'error-password' : 'password-rules'
-                  }
-                  className={`mt-1.5 ${inputClass(Boolean(showError('password')))}`}
-                />
+                <div className="mt-1.5 relative">
+                  <input
+                    id="password"
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    placeholder="Enter a strong password"
+                    value={values.password}
+                    onChange={handleTextChange('password')}
+                    onBlur={handleBlur('password')}
+                    data-testid="field-password"
+                    aria-invalid={Boolean(showError('password'))}
+                    aria-describedby={
+                      showError('password') ? 'error-password' : 'password-rules'
+                    }
+                    className={`pr-10 ${inputClass(Boolean(showError('password')))}`}
+                  />
+                  <button
+                    type="button"
+                    onClick={togglePasswordVisibility}
+                    data-testid="toggle-password-visibility"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600"
+                  >
+                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  </button>
+                </div>
                 <ul id="password-rules" className="mt-2 space-y-1" data-testid="password-rules">
                   {PASSWORD_RULES.map((rule) => {
                     const met = rule.test(values.password);
@@ -488,6 +701,7 @@ export default function FormValidationLab() {
                   value={values.confirmPassword}
                   onChange={handleTextChange('confirmPassword')}
                   onBlur={handleBlur('confirmPassword')}
+                  data-testid="field-confirmPassword"
                   aria-invalid={Boolean(showError('confirmPassword'))}
                   aria-describedby={
                     showError('confirmPassword') ? 'error-confirmPassword' : undefined
@@ -497,13 +711,19 @@ export default function FormValidationLab() {
                 <FieldError id="error-confirmPassword" message={showError('confirmPassword')} />
               </div>
             </div>
-          </div>
+          </section>
 
           {/* Preferences */}
-          <div className="mt-8">
-            <SectionTitle>Preferences</SectionTitle>
+          <section data-testid="section-selections" aria-labelledby="heading-selections">
+            <div className="mb-4">
+              <SectionTitle id="heading-selections">Selections</SectionTitle>
+              <SectionDescription>
+                Required radio group, multiple checkbox selection, single dropdown with a default
+                placeholder and a multi-select dropdown.
+              </SectionDescription>
+            </div>
             <div className="mt-4 grid gap-5 sm:grid-cols-2">
-              <fieldset>
+              <fieldset data-testid="field-gender">
                 <legend className="text-sm font-medium text-slate-700">
                   Gender <span className="text-red-500">*</span>
                 </legend>
@@ -516,10 +736,12 @@ export default function FormValidationLab() {
                       <input
                         type="radio"
                         name="gender"
+                        id={`gender-${g.value}`}
                         value={g.value}
                         checked={values.gender === g.value}
                         onChange={handleGender}
                         onBlur={handleBlur('gender')}
+                        data-testid={`gender-${g.value}`}
                         aria-describedby={showError('gender') ? 'error-gender' : undefined}
                         className="h-4 w-4 border-slate-300 text-blue-600 focus:ring-blue-500"
                       />
@@ -530,7 +752,7 @@ export default function FormValidationLab() {
                 <FieldError id="error-gender" message={showError('gender')} />
               </fieldset>
 
-              <fieldset>
+              <fieldset data-testid="field-skills">
                 <legend className="text-sm font-medium text-slate-700">
                   Skills <span className="text-red-500">*</span>
                 </legend>
@@ -543,10 +765,12 @@ export default function FormValidationLab() {
                       <input
                         type="checkbox"
                         name="skills"
+                        id={`skill-${skill.toLowerCase().replace(/\s+/g, '-')}`}
                         value={skill}
                         checked={values.skills.includes(skill)}
                         onChange={handleSkill}
                         onBlur={handleBlur('skills')}
+                        data-testid={`skill-${skill.toLowerCase().replace(/\s+/g, '-')}`}
                         aria-describedby={showError('skills') ? 'error-skills' : undefined}
                         className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                       />
@@ -570,13 +794,14 @@ export default function FormValidationLab() {
                     setTouched((prev) => ({ ...prev, country: true }));
                   }}
                   onBlur={handleBlur('country')}
+                  data-testid="field-country"
                   aria-invalid={Boolean(showError('country'))}
                   aria-describedby={showError('country') ? 'error-country' : undefined}
                   className={`mt-1.5 ${inputClass(Boolean(showError('country')))}`}
                 >
                   <option value="">Select a country</option>
                   {COUNTRIES.map((country) => (
-                    <option key={country} value={country}>
+                    <option key={country} value={country} data-testid={`country-${country}`}>
                       {country}
                     </option>
                   ))}
@@ -585,6 +810,51 @@ export default function FormValidationLab() {
               </div>
 
               <div>
+                <label htmlFor="department" className="block text-sm font-medium text-slate-700">
+                  Department <span className="text-red-500">*</span>
+                </label>
+                <select
+                  id="department"
+                  name="department"
+                  multiple
+                  size={4}
+                  value={values.department}
+                  onChange={handleDepartment}
+                  onBlur={handleBlur('department')}
+                  data-testid="field-department"
+                  aria-invalid={Boolean(showError('department'))}
+                  aria-describedby={showError('department') ? 'error-department' : 'hint-department'}
+                  className={`mt-1.5 ${inputClass(Boolean(showError('department')))}`}
+                >
+                  <option value="">Select departments</option>
+                  {DEPARTMENTS.map((department) => (
+                    <option
+                      key={department}
+                      value={department}
+                      data-testid={`department-${department.toLowerCase().replace(/\s+/g, '-')}`}
+                    >
+                      {department}
+                    </option>
+                  ))}
+                </select>
+                <p id="hint-department" className="mt-1.5 text-xs text-slate-400">
+                  Hold Ctrl (or Cmd) to select multiple departments.
+                </p>
+                <FieldError id="error-department" message={showError('department')} />
+              </div>
+            </div>
+          </section>
+
+          {/* Dates */}
+          <section data-testid="section-dates" aria-labelledby="heading-dates">
+            <div className="mb-4">
+              <SectionTitle id="heading-dates">Dates</SectionTitle>
+              <SectionDescription>
+                Date of birth must be a past date; appointment date must be in the future.
+              </SectionDescription>
+            </div>
+            <div className="mt-4 grid gap-5 sm:grid-cols-2">
+              <div>
                 <label htmlFor="dob" className="block text-sm font-medium text-slate-700">
                   Date of Birth <span className="text-red-500">*</span>
                 </label>
@@ -592,25 +862,54 @@ export default function FormValidationLab() {
                   id="dob"
                   name="dob"
                   type="date"
-                  max={new Date().toISOString().slice(0, 10)}
+                  max={todayISO}
                   value={values.dob}
                   onChange={(e) => {
                     setValue('dob', e.target.value);
                     setTouched((prev) => ({ ...prev, dob: true }));
                   }}
                   onBlur={handleBlur('dob')}
+                  data-testid="field-dob"
                   aria-invalid={Boolean(showError('dob'))}
                   aria-describedby={showError('dob') ? 'error-dob' : undefined}
                   className={`mt-1.5 ${inputClass(Boolean(showError('dob')))}`}
                 />
                 <FieldError id="error-dob" message={showError('dob')} />
               </div>
+
+              <div>
+                <label htmlFor="appointmentDate" className="block text-sm font-medium text-slate-700">
+                  Appointment Date <span className="text-red-500">*</span>
+                </label>
+                <input
+                  id="appointmentDate"
+                  name="appointmentDate"
+                  type="date"
+                  min={tomorrowISO}
+                  value={values.appointmentDate}
+                  onChange={(e) => {
+                    setValue('appointmentDate', e.target.value);
+                    setTouched((prev) => ({ ...prev, appointmentDate: true }));
+                  }}
+                  onBlur={handleBlur('appointmentDate')}
+                  data-testid="field-appointmentDate"
+                  aria-invalid={Boolean(showError('appointmentDate'))}
+                  aria-describedby={showError('appointmentDate') ? 'error-appointmentDate' : undefined}
+                  className={`mt-1.5 ${inputClass(Boolean(showError('appointmentDate')))}`}
+                />
+                <FieldError id="error-appointmentDate" message={showError('appointmentDate')} />
+              </div>
             </div>
-          </div>
+          </section>
 
           {/* Address + terms */}
-          <div className="mt-8">
-            <SectionTitle>Additional information</SectionTitle>
+          <section data-testid="section-additional" aria-labelledby="heading-additional">
+            <div className="mb-4">
+              <SectionTitle id="heading-additional">Additional information</SectionTitle>
+              <SectionDescription>
+                Free-text address with length limits and a required terms checkbox.
+              </SectionDescription>
+            </div>
             <div className="mt-4 space-y-5">
               <div>
                 <label htmlFor="address" className="block text-sm font-medium text-slate-700">
@@ -624,6 +923,7 @@ export default function FormValidationLab() {
                   value={values.address}
                   onChange={handleTextChange('address')}
                   onBlur={handleBlur('address')}
+                  data-testid="field-address"
                   aria-invalid={Boolean(showError('address'))}
                   aria-describedby={showError('address') ? 'error-address' : 'hint-address'}
                   className={`mt-1.5 ${inputClass(Boolean(showError('address')))}`}
@@ -642,6 +942,7 @@ export default function FormValidationLab() {
                     id="terms"
                     name="terms"
                     type="checkbox"
+                    data-testid="field-terms"
                     checked={values.terms}
                     onChange={(e) => {
                       setValue('terms', e.target.checked);
@@ -657,7 +958,7 @@ export default function FormValidationLab() {
                 <FieldError id="error-terms" message={showError('terms')} />
               </div>
             </div>
-          </div>
+          </section>
 
           {/* Actions */}
           <div className="mt-8 flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row">
