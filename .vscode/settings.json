@@ -1,0 +1,19 @@
+{
+  "cucumber.features": [
+    "playwright-automation/features/**/*.feature"
+  ],
+  "cucumber.glue": [
+    "playwright-automation/step-definitions/**/*.js"
+  ],
+  "cucumberautocomplete.steps": [
+    "playwright-automation/step-definitions/**/*.js"
+  ],
+  "cucumberautocomplete.syncfeatures": "playwright-automation/features/**/*.feature",
+  "cucumberautocomplete.pureTextSteps": true,
+  "cucumberautocomplete.strictGherkinValidation": true,
+  "editor.quickSuggestions": {
+    "comments": false,
+    "strings": true,
+    "other": true
+  }
+}

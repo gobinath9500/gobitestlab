@@ -1,0 +1,63 @@
+name: Playwright Cucumber
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  cucumber:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install website dependencies
+        run: npm ci
+
+      - name: Install automation dependencies
+        working-directory: playwright-automation
+        run: npm ci
+
+      - name: Install Chromium
+        working-directory: playwright-automation
+        run: npx playwright install --with-deps chromium
+
+      - name: Start Vite website
+        run: npm run dev -- --host 127.0.0.1 --port 4173 > /tmp/gobitestlab-vite.log 2>&1 &
+
+      - name: Wait for website
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/gobitestlab-vite.log
+          exit 1
+
+      - name: Run Cucumber scenarios
+        working-directory: playwright-automation
+        env:
+          BASE_URL: http://127.0.0.1:4173
+          BROWSER: chromium
+        run: npm test
+
+      - name: Upload reports and failure diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-cucumber-results
+          if-no-files-found: warn
+          path: |
+            playwright-automation/reports/cucumber-report.json
+            playwright-automation/reports/cucumber-report.html
+            playwright-automation/screenshots/*.png
+            playwright-automation/traces/*.zip
