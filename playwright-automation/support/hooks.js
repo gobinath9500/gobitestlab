@@ -16,7 +16,9 @@ setDefaultTimeout(30_000);
 Before(
   /** @this {import('./world.js').AutomationWorld} */
   async function () {
-    this.browser = await browserTypes[config.browserName].launch({ headless: false });
+    this.browser = await browserTypes[config.browserName].launch({
+      headless: Boolean(process.env.CI),
+    });
     this.context = await this.browser.newContext();
     await this.context.tracing.start({ screenshots: true, snapshots: true, sources: true });
     this.page = await this.context.newPage();
