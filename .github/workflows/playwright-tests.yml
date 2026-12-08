@@ -4,6 +4,28 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      browser:
+        description: Browser to run manually
+        type: choice
+        required: true
+        default: all
+        options:
+          - chromium
+          - firefox
+          - webkit
+          - all
+      parallel_scenarios:
+        description: Maximum concurrent Cucumber scenarios per browser
+        type: choice
+        required: true
+        default: '1'
+        options:
+          - '1'
+          - '2'
+          - '3'
+          - '4'
+          - '5'
 
 permissions:
   contents: read
@@ -16,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        browser: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.browser != 'all' && format('["{0}"]', inputs.browser) || '["chromium","firefox","webkit"]') }}
 
     steps:
       - name: Check out repository
@@ -62,7 +84,8 @@ jobs:
           CI: true
           BASE_URL: ${{ secrets.BASE_URL || 'http://127.0.0.1:4173' }}
           BROWSER: ${{ matrix.browser }}
-        run: npm test
+          PARALLEL_SCENARIOS: ${{ github.event_name == 'workflow_dispatch' && inputs.parallel_scenarios || '1' }}
+        run: node utils/run-cucumber.js --parallel "$PARALLEL_SCENARIOS"
 
       - name: Upload Cucumber reports and failure diagnostics
         if: always()

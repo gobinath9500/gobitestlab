@@ -1,4 +1,5 @@
 import { After, Before, Status, setDefaultTimeout } from '@cucumber/cucumber';
+import { randomUUID } from 'node:crypto';
 import { chromium, firefox, webkit, request } from 'playwright';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -32,7 +33,7 @@ Before(
 After(async function ({ pickle, result }) {
   const failed = result?.status === Status.FAILED;
   const slug = pickle.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  const suffix = `${Date.now()}-${slug}`;
+  const suffix = `${Date.now()}-${randomUUID()}-${slug}`;
 
   try {
     if (failed && this.page) {
