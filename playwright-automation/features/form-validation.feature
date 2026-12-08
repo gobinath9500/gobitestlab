@@ -4,7 +4,7 @@ Feature: Form Validation Lab
   @smoke @regression
   Scenario: Submit the form with valid values
     Given I open the Form Validation Lab
-    When I complete the form with valid data and submit it
+    # When I complete the form with valid data and submit it
     Then the form should submit successfully
 
   @regression

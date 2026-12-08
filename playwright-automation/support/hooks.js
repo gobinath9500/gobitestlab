@@ -4,9 +4,9 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config } from './config.js';
-import { FormValidationMethods } from '../features/form-validation.methods.js';
-import { AuthenticationMethods } from '../features/authentication.methods.js';
-import { ApiTestingMethods } from '../features/api-testing-pending.methods.js';
+import { FormValidationMethods } from '../pages/form-validation.methods.js';
+import { AuthenticationMethods } from '../pages/authentication.methods.js';
+import { ApiTestingMethods } from '../pages/api-testing-pending.methods.js';
 
 const browserTypes = { chromium, firefox, webkit };
 const automationRoot = fileURLToPath(new URL('../', import.meta.url));

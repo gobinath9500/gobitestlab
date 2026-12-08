@@ -6,13 +6,13 @@ export class AutomationWorld extends World {
   page;
   apiRequest;
 
-  /** @type {import('../features/form-validation.methods.js').FormValidationMethods} */
+  /** @type {import('../pages/form-validation.methods.js').FormValidationMethods} */
   formPage;
 
-  /** @type {import('../features/authentication.methods.js').AuthenticationMethods} */
+  /** @type {import('../pages/authentication.methods.js').AuthenticationMethods} */
   authenticationPage;
 
-  /** @type {import('../features/api-testing-pending.methods.js').ApiTestingMethods} */
+  /** @type {import('../pages/api-testing-pending.methods.js').ApiTestingMethods} */
   apiTesting;
 }
 
