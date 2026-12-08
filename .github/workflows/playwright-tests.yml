@@ -10,9 +10,13 @@ permissions:
 
 jobs:
   cucumber:
-    name: Cucumber Playwright
+    name: Cucumber Playwright (${{ matrix.browser }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
 
     steps:
       - name: Check out repository
@@ -34,9 +38,9 @@ jobs:
         working-directory: playwright-automation
         run: npm ci
 
-      - name: Install Chromium and system dependencies
+      - name: Install ${{ matrix.browser }} and system dependencies
         working-directory: playwright-automation
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps ${{ matrix.browser }}
 
       - name: Start Vite application
         run: npm run dev -- --host 127.0.0.1 --port 4173 > /tmp/gobitestlab-vite.log 2>&1 &
@@ -57,14 +61,14 @@ jobs:
         env:
           CI: true
           BASE_URL: ${{ secrets.BASE_URL || 'http://127.0.0.1:4173' }}
-          BROWSER: chromium
+          BROWSER: ${{ matrix.browser }}
         run: npm test
 
       - name: Upload Cucumber reports and failure diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-cucumber-results
+          name: playwright-cucumber-results-${{ matrix.browser }}
           if-no-files-found: warn
           retention-days: 14
           path: |
