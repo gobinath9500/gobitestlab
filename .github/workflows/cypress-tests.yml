@@ -1,0 +1,93 @@
+name: Cypress Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      browser:
+        description: Browser to run manually
+        type: choice
+        required: true
+        default: electron
+        options:
+          - electron
+          - chrome
+          - firefox
+
+permissions:
+  contents: read
+
+jobs:
+  cypress:
+    name: Cypress (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.browser != 'electron' && format('["{0}"]', inputs.browser) || '["electron","chrome","firefox"]') }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            cypress-automation/package-lock.json
+
+      - name: Install website dependencies
+        run: npm ci
+
+      - name: Install Cypress dependencies
+        working-directory: cypress-automation
+        run: npm ci
+
+      - name: Install browser dependencies
+        if: matrix.browser != 'electron'
+        run: |
+          if [ "${{ matrix.browser }}" = "chrome" ]; then
+            sudo apt-get update
+            sudo apt-get install --yes google-chrome-stable
+          elif [ "${{ matrix.browser }}" = "firefox" ]; then
+            sudo apt-get update
+            sudo apt-get install --yes firefox
+          fi
+
+      - name: Start Vite application
+        run: npm run dev -- --host 127.0.0.1 --port 4173 > /tmp/gobitestlab-vite.log 2>&1 &
+
+      - name: Wait for Vite application
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/gobitestlab-vite.log
+          exit 1
+
+      - name: Run Cypress suite
+        working-directory: cypress-automation
+        env:
+          CYPRESS_BASE_URL: http://127.0.0.1:4173
+          CI: true
+        run: npx cypress run --browser ${{ matrix.browser }}
+
+      - name: Upload Cypress reports and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-results-${{ matrix.browser }}
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            cypress-automation/cypress/reports/**/*
+            cypress-automation/cypress/screenshots/**/*.png
+            cypress-automation/cypress/videos/**/*.mp4

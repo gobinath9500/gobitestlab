@@ -19,7 +19,7 @@ on:
         description: Maximum concurrent Cucumber scenarios per browser
         type: choice
         required: true
-        default: '1'
+        default: 'all'
         options:
           - '1'
           - '2'

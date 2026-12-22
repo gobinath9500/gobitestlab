@@ -1,0 +1,118 @@
+pipeline {
+    agent any
+
+    parameters {
+        choice(name: 'BROWSER', choices: ['electron', 'chrome', 'firefox', 'edge'], description: 'Cypress browser')
+    }
+
+    environment {
+        CI = 'true'
+        CYPRESS_BASE_URL = 'http://127.0.0.1:4173'
+    }
+
+    options {
+        timeout(time: 30, unit: 'MINUTES')
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
+    stages {
+        stage('Verify Tools') {
+            steps {
+                script {
+                    if (isUnix()) {
+                        sh 'node --version'
+                        sh 'npm --version'
+                    } else {
+                        bat 'node --version'
+                        bat 'npm --version'
+                    }
+                }
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                script {
+                    if (isUnix()) {
+                        sh 'npm ci'
+                        dir('cypress-automation') {
+                            sh 'npm ci'
+                        }
+                    } else {
+                        bat 'npm ci'
+                        dir('cypress-automation') {
+                            bat 'npm ci'
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Start Application') {
+            steps {
+                script {
+                    if (isUnix()) {
+                        sh 'npm run dev -- --host 127.0.0.1 --port 4173 > gobitestlab-vite.log 2>&1 & echo $! > gobitestlab-vite.pid'
+                    } else {
+                        bat 'start /B npm run dev -- --host 127.0.0.1 --port 4173 > gobitestlab-vite.log 2>&1'
+                    }
+                }
+            }
+        }
+
+        stage('Wait for Application') {
+            steps {
+                script {
+                    if (isUnix()) {
+                        sh '''
+                            for attempt in $(seq 1 30); do
+                                if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+                                    exit 0
+                                fi
+                                sleep 2
+                            done
+                            cat gobitestlab-vite.log
+                            exit 1
+                        '''
+                    } else {
+                        bat '''
+                            powershell -NoProfile -Command "$ready=$false; for($i=0;$i-lt30;$i++){ try { Invoke-WebRequest http://127.0.0.1:4173/ -UseBasicParsing | Out-Null; $ready=$true; break } catch { Start-Sleep -Seconds 2 } }; if(-not $ready){ Get-Content gobitestlab-vite.log -ErrorAction SilentlyContinue; exit 1 }"
+                        '''
+                    }
+                }
+            }
+        }
+
+        stage('Run Cypress') {
+            steps {
+                dir('cypress-automation') {
+                    script {
+                        if (isUnix()) {
+                            sh "npx cypress run --browser ${params.BROWSER}"
+                        } else {
+                            bat "npx cypress run --browser ${params.BROWSER}"
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            script {
+                if (isUnix() && fileExists('gobitestlab-vite.pid')) {
+                    sh 'kill "$(cat gobitestlab-vite.pid)" 2>/dev/null || true'
+                    sh 'rm -f gobitestlab-vite.pid'
+                }
+            }
+            archiveArtifacts artifacts: '''
+                gobitestlab-vite.log,
+                cypress-automation/cypress/reports/**/*,
+                cypress-automation/cypress/screenshots/**/*.png,
+                cypress-automation/cypress/videos/**/*.mp4
+            ''', allowEmptyArchive: true
+        }
+    }
+}
