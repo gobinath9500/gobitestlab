@@ -1,3 +1,4 @@
+
 name: Cypress Tests
 
 on:
@@ -23,10 +24,11 @@ jobs:
     name: Cypress (${{ matrix.browser }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+
     strategy:
       fail-fast: false
       matrix:
-        browser: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.browser != 'electron' && format('["{0}"]', inputs.browser) || '["electron","chrome","firefox"]') }}
+        browser: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.browser != '' && format('["{0}"]', inputs.browser) || '["electron","chrome","firefox"]') }}
 
     steps:
       - name: Check out repository
@@ -48,28 +50,39 @@ jobs:
         working-directory: cypress-automation
         run: npm ci
 
-      - name: Install browser dependencies
-        if: matrix.browser != 'electron'
+      # Explicitly install Firefox so Cypress can detect it.
+      - name: Set up Firefox
+        if: matrix.browser == 'firefox'
+        uses: browser-actions/setup-firefox@v1
+        with:
+          firefox-version: latest
+
+      - name: Verify browser installation
         run: |
-          if [ "${{ matrix.browser }}" = "chrome" ]; then
-            sudo apt-get update
-            sudo apt-get install --yes google-chrome-stable
-          elif [ "${{ matrix.browser }}" = "firefox" ]; then
-            sudo apt-get update
-            sudo apt-get install --yes firefox
+          echo "Selected browser: ${{ matrix.browser }}"
+
+          if [ "${{ matrix.browser }}" = "firefox" ]; then
+            firefox --version
+          elif [ "${{ matrix.browser }}" = "chrome" ]; then
+            google-chrome --version
+          else
+            echo "Using Cypress Electron browser"
           fi
 
       - name: Start Vite application
-        run: npm run dev -- --host 127.0.0.1 --port 4173 > /tmp/gobitestlab-vite.log 2>&1 &
-
+        run: |
+          npm run dev -- --host 127.0.0.1 --port 4173 > /tmp/gobitestlab-vite.log 2>&1 &
+      
       - name: Wait for Vite application
         run: |
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              echo "Vite application is ready"
               exit 0
             fi
             sleep 2
           done
+
           cat /tmp/gobitestlab-vite.log
           exit 1
 
