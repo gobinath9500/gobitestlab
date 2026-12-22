@@ -82,7 +82,7 @@ Electron is built into Cypress.
 Form Validation Lab:
 
 ```bat
-npx cypress run --spec cypress/e2e/form-validation.cy.js
+npx cypress run --spec cypress/e2e/form-validation/form-validation.feature
 ```
 
 Package script:
@@ -94,7 +94,7 @@ npm run test:form
 Popup and Modal Lab:
 
 ```bat
-npx cypress run --spec cypress/e2e/popup-modal.cy.js
+npx cypress run --spec cypress/e2e/popup-modal/popup-modal.feature
 ```
 
 Package script:
@@ -106,8 +106,17 @@ npm run test:popup
 Run both test files together:
 
 ```bat
-npx cypress run --spec "cypress/e2e/form-validation.cy.js,cypress/e2e/popup-modal.cy.js"
+npx cypress run --spec "cypress/e2e/form-validation/form-validation.feature,cypress/e2e/popup-modal/popup-modal.feature"
 ```
+
+The feature files and step definitions are located at:
+
+- `cypress/e2e/form-validation/form-validation.feature`
+- `cypress/e2e/popup-modal/popup-modal.feature`
+- `cypress/support/step_definitions/form-validation/form-validation.steps.js`
+- `cypress/support/step_definitions/popup-modal/popup-modal.steps.js`
+- `cypress/support/pages/form-validation.page.js`
+- `cypress/support/pages/popup-modal.page.js`
 
 ## Run without videos or with custom retries
 

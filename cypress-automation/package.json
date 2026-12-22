@@ -7,11 +7,15 @@
     "test:chrome": "cypress run --browser chrome",
     "test:firefox": "cypress run --browser firefox",
     "test:edge": "cypress run --browser edge",
-    "test:form": "cypress run --spec cypress/e2e/form-validation.cy.js",
-    "test:popup": "cypress run --spec cypress/e2e/popup-modal.cy.js"
+    "test:form": "cypress run --spec cypress/e2e/form-validation/form-validation.feature",
+    "test:popup": "cypress run --spec cypress/e2e/popup-modal/popup-modal.feature",
+    "test:feature": "cypress run --spec"
   },
   "devDependencies": {
+    "@badeball/cypress-cucumber-preprocessor": "^28.0.1",
+    "@bahmutov/cypress-esbuild-preprocessor": "^2.2.8",
     "cypress": "^15.8.1",
-    "cypress-mochawesome-reporter": "^4.0.2"
+    "cypress-mochawesome-reporter": "^4.0.2",
+    "esbuild": "^0.28.2"
   }
 }

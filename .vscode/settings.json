@@ -1,12 +1,15 @@
 {
   "cucumber.features": [
-    "playwright-automation/features/**/*.feature"
+    "playwright-automation/features/**/*.feature",
+    "cypress-automation/cypress/e2e/**/*.feature"
   ],
   "cucumber.glue": [
-    "playwright-automation/step-definitions/**/*.js"
+    "playwright-automation/step-definitions/**/*.js",
+    "cypress-automation/cypress/support/step_definitions/**/*.js"
   ],
   "cucumberautocomplete.steps": [
-    "playwright-automation/step-definitions/**/*.js"
+    "playwright-automation/step-definitions/**/*.js",
+    "cypress-automation/cypress/support/step_definitions/**/*.js"
   ],
   "cucumberautocomplete.syncfeatures": "playwright-automation/features/**/*.feature",
   "cucumberautocomplete.pureTextSteps": true,

@@ -1,0 +1,6 @@
+{
+  "stepDefinitions": [
+    "cypress/support/step_definitions/form-validation/*.js",
+    "cypress/support/step_definitions/popup-modal/*.js"
+  ]
+}
