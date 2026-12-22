@@ -1,5 +1,6 @@
+import { ChangeEvent, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, FlaskConical, Layers, ListChecks, Workflow } from 'lucide-react';
+import { ArrowRight, Camera, FlaskConical, Layers, ListChecks, Workflow } from 'lucide-react';
 import { LAB_MODULES } from '@/data/modules';
 
 const STATS = [
@@ -11,31 +12,94 @@ const STATS = [
 const FRAMEWORKS = ['Playwright', 'Cypress', 'Selenium'];
 
 export default function Dashboard() {
+  const [profileImage, setProfileImage] = useState('/Gobi.jpg');
+
+  useEffect(() => {
+    const savedImage = window.localStorage.getItem('gobitestlab-profile-image');
+    if (savedImage) {
+      setProfileImage(savedImage);
+    }
+  }, []);
+
+  const handleProfileImage = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/') || file.size > 2 * 1024 * 1024) {
+      event.target.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const imageData = String(reader.result);
+      setProfileImage(imageData);
+      window.localStorage.setItem('gobitestlab-profile-image', imageData);
+    };
+    reader.readAsDataURL(file);
+  };
+
   return (
     <div data-testid="dashboard-page">
       {/* Hero */}
       <section className="overflow-hidden rounded-2xl bg-slate-900 px-6 py-10 sm:px-10 sm:py-14">
-        <div className="flex items-center gap-2 text-sm font-medium text-blue-300">
-          <FlaskConical className="h-4 w-4" />
-          QA Automation Playground
-        </div>
-        <h1 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          Welcome to GobiTestLab
-        </h1>
-        <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-300">
-          Explore, test and automate real-world web application scenarios using Playwright, Cypress
-          and Selenium. Every module gives you stable selectors, predictable flows and realistic
-          practice targets.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-2" data-testid="framework-badges">
-          {FRAMEWORKS.map((fw) => (
-            <span
-              key={fw}
-              className="rounded-full border border-slate-700 bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-200"
-            >
-              {fw}
-            </span>
-          ))}
+        <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_280px]">
+          <div>
+            <div className="flex items-center gap-2 text-sm font-medium text-blue-300">
+              <FlaskConical className="h-4 w-4" />
+              QA Automation Playground
+            </div>
+            <h1 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              Welcome to GobiTestLab
+            </h1>
+            <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-300">
+              Explore, test and automate real-world web application scenarios using Playwright,
+              Cypress and Selenium. Every module gives you stable selectors, predictable flows and
+              realistic practice targets.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2" data-testid="framework-badges">
+              {FRAMEWORKS.map((fw) => (
+                <span
+                  key={fw}
+                  className="rounded-full border border-slate-700 bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-200"
+                >
+                  {fw}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div
+            className="flex flex-col items-center rounded-2xl border border-slate-700/80 bg-slate-800/70 px-5 py-6 text-center"
+            data-testid="profile-card"
+          >
+            <div className="relative">
+              <img
+                src={profileImage}
+                alt="Gobinath Palaniyandi"
+                className="h-28 w-28 rounded-full object-cover object-top ring-4 ring-blue-500/30"
+                data-testid="profile-image"
+              />
+              <label
+                htmlFor="profile-photo"
+                className="absolute bottom-0 right-0 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-blue-600 text-white shadow-lg ring-2 ring-slate-900 transition-colors hover:bg-blue-500"
+                title="Add photo from desktop"
+                data-testid="profile-photo-upload"
+              >
+                <Camera className="h-4 w-4" />
+                <span className="sr-only">Add photo from desktop</span>
+              </label>
+              <input
+                id="profile-photo"
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={handleProfileImage}
+              />
+            </div>
+            <p className="mt-4 text-lg font-bold text-white">Gobinath Palaniyandi</p>
+            <p className="mt-1 text-sm font-medium text-blue-300">QA Engineer</p>
+          </div>
         </div>
       </section>
 
