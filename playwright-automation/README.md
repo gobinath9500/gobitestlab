@@ -81,3 +81,12 @@ Use `BASE_URL` to switch between the deployed website and local Vite. Cucumber s
 //RUN COMMENT 
 cd C:\Users\Gobi\gobitestlab\playwright-automation
 npm run test:feature -- features\authentication.feature
+npm test -- --tags "@smoke"
+
+View Playwright traces
+After a failed scenario, traces are saved in:
+playwright-automation\traces\
+
+
+parallel:
+C:\Users\Gobi\gobitestlab\playwright-automation>npm test -- --parallel 5
