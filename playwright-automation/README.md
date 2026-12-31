@@ -84,6 +84,7 @@ No environment variables are required. Change browser, URL, headed mode or trace
 
 ```bat
 npm test
+npm run test:parallel
 ```
 
 ## Run individual feature files
@@ -106,6 +107,8 @@ node utils/run-cucumber.js --tags "@smoke"
 node utils/run-cucumber.js --tags "@regression"
 node utils/run-cucumber.js --tags "@boundary"
 node utils/run-cucumber.js --tags "@smoke and @regression"
+node utils/run-cucumber.js --parallel 2
+node utils/run-cucumber.js --parallel 4
 ```
 
 The API feature is intentionally pending until a real HTTP endpoint exists.
@@ -165,3 +168,6 @@ npx playwright show-trace traces\<trace-file>.zip
 
 - GitHub Actions: `.github/workflows/playwright-tests.yml`
 - Jenkins: `Jenkinsfile-playwright`
+
+The Playwright GitHub Actions workflow runs Chromium, Firefox and WebKit in separate parallel jobs.
+Manual runs can select one browser or `all` and choose 1-5 parallel Cucumber workers.

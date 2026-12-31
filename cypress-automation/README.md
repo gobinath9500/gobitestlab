@@ -64,6 +64,8 @@ npm run test:chrome
 npm run test:firefox
 npm run test:edge
 npx cypress run --browser electron
+npx cypress run --browser chrome --spec cypress/features/form-validation.feature
+npx cypress run --browser firefox --spec cypress/features/popup-modal.feature
 ```
 
 ## Run individual feature files
@@ -155,3 +157,16 @@ Open the report:
 ```bat
 start cypress\reports\cypress-report.html
 ```
+
+## GitHub Actions
+
+The Cypress workflow runs Electron, Chrome and Firefox in separate parallel jobs.
+Each browser job runs the form-validation and popup-modal feature files as separate matrix jobs.
+
+Workflow:
+
+```text
+.github/workflows/cypress-tests.yml
+```
+
+For manual runs, choose `electron`, `chrome`, `firefox`, or `all`.

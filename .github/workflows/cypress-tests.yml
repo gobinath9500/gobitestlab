@@ -10,11 +10,12 @@ on:
         description: Browser to run manually
         type: choice
         required: true
-        default: electron
+        default: all
         options:
           - electron
           - chrome
           - firefox
+          - all
 
 permissions:
   contents: read
@@ -28,7 +29,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.browser != '' && format('["{0}"]', inputs.browser) || '["electron","chrome","firefox"]') }}
+        browser: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.browser != 'all' && format('["{0}"]', inputs.browser) || '["electron","chrome","firefox"]') }}
+        feature:
+          - cypress/features/form-validation.feature
+          - cypress/features/popup-modal.feature
 
     steps:
       - name: Check out repository
@@ -91,13 +95,13 @@ jobs:
         env:
           CYPRESS_BASE_URL: http://127.0.0.1:4173
           CI: true
-        run: npx cypress run --browser ${{ matrix.browser }}
+        run: npx cypress run --browser ${{ matrix.browser }} --spec ${{ matrix.feature }}
 
       - name: Upload Cypress reports and diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cypress-results-${{ matrix.browser }}
+          name: cypress-results-${{ matrix.browser }}-${{ strategy.job-index }}
           if-no-files-found: warn
           retention-days: 14
           path: |

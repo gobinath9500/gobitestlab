@@ -15,6 +15,17 @@ on:
           - firefox
           - webkit
           - all
+      parallel_scenarios:
+        description: Maximum Cucumber scenarios running in parallel per browser
+        type: choice
+        required: true
+        default: '2'
+        options:
+          - '1'
+          - '2'
+          - '3'
+          - '4'
+          - '5'
 
 permissions:
   contents: read
@@ -79,7 +90,8 @@ jobs:
           CI: true
           BASE_URL: ${{ secrets.BASE_URL || 'http://127.0.0.1:4173' }}
           BROWSER: ${{ matrix.browser }}
-        run: node utils/run-cucumber.js
+          PARALLEL_SCENARIOS: ${{ github.event_name == 'workflow_dispatch' && inputs.parallel_scenarios || '2' }}
+        run: node utils/run-cucumber.js --parallel "$PARALLEL_SCENARIOS"
 
       - name: Upload Playwright reports and failure diagnostics
         if: always()

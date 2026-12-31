@@ -9,6 +9,7 @@
     "test:boundary": "node utils/run-cucumber.js --tags @boundary",
     "test:api": "node utils/run-cucumber.js --tags @api",
     "test:feature": "node utils/run-cucumber.js --feature",
+    "test:parallel": "node utils/run-cucumber.js --parallel 2",
     "install:browsers": "playwright install --with-deps",
     "verify:browser": "node utils/verify-browser.js",
     "trace:list": "node -e \"const fs=require('fs');console.log(fs.existsSync('traces')?fs.readdirSync('traces').filter(f=>f.endsWith('.zip')).join('\\n'):'No traces directory')\"",
