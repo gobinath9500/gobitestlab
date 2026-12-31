@@ -51,9 +51,7 @@ jobs:
 
       - name: Install ${{ matrix.browser }} and system dependencies
         working-directory: playwright-automation
-        run: |
-          npx playwright install --with-deps ${{ matrix.browser }}
-          npx playwright install-deps ${{ matrix.browser }}
+        run: npx playwright install --with-deps ${{ matrix.browser }}
 
       - name: Verify ${{ matrix.browser }} browser
         working-directory: playwright-automation
