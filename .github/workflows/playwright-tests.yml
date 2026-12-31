@@ -51,7 +51,15 @@ jobs:
 
       - name: Install ${{ matrix.browser }} and system dependencies
         working-directory: playwright-automation
-        run: npx playwright install --with-deps ${{ matrix.browser }}
+        run: |
+          npx playwright install --with-deps ${{ matrix.browser }}
+          npx playwright install-deps ${{ matrix.browser }}
+
+      - name: Verify ${{ matrix.browser }} browser
+        working-directory: playwright-automation
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: npm run verify:browser
 
       - name: Start Vite application
         run: npm run dev -- --host 127.0.0.1 --port 4173 > /tmp/gobitestlab-vite.log 2>&1 &

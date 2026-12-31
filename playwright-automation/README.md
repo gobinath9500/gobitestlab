@@ -61,7 +61,7 @@ playwright-automation/
 
 ```bat
 npm ci
-npx playwright install chromium firefox webkit
+npm run install:browsers
 ```
 
 Install only Chromium:

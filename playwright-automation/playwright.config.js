@@ -1,7 +1,7 @@
 export default Object.freeze({
   // Change these values only when you want a different local run.
-  baseURL: 'https://gobiqatest.vercel.app/',
-  browserName: 'chromium',
+  baseURL: process.env.BASE_URL || 'https://gobiqatest.vercel.app/',
+  browserName: process.env.BROWSER || 'chromium',
   headless: true,
   traceMode: 'retain-on-failure',
   screenshotOnFailure: true,
