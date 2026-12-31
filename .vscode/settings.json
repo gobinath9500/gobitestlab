@@ -1,19 +1,20 @@
 {
   "cucumber.features": [
-    "playwright-automation/features/**/*.feature",
-    "cypress-automation/cypress/e2e/**/*.feature"
+    "cypress-automation/cypress/features/**/*.feature",
+    "playwright-automation/features/**/*.feature"
   ],
   "cucumber.glue": [
-    "playwright-automation/step-definitions/**/*.js",
-    "cypress-automation/cypress/support/step_definitions/**/*.js"
+    "cypress-automation/cypress/step-definitions/**/*.js",
+    "playwright-automation/step-definitions/**/*.js"
   ],
-  "cucumberautocomplete.steps": [
-    "playwright-automation/step-definitions/**/*.js",
-    "cypress-automation/cypress/support/step_definitions/**/*.js"
-  ],
-  "cucumberautocomplete.syncfeatures": "playwright-automation/features/**/*.feature",
-  "cucumberautocomplete.pureTextSteps": true,
-  "cucumberautocomplete.strictGherkinValidation": true,
+  "files.associations": {
+    "*.feature": "cucumber"
+  },
+  "files.associations": {
+    "*.feature": "cucumber"
+  },
+  "javascript.suggest.paths": true,
+  "javascript.preferences.importModuleSpecifier": "relative",
   "editor.quickSuggestions": {
     "comments": false,
     "strings": true,

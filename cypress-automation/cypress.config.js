@@ -9,8 +9,9 @@ const {
 
 module.exports = defineConfig({
   e2e: {
+    // The website is normally served locally by CI and deployed when run manually.
     baseUrl: process.env.CYPRESS_BASE_URL || 'https://gobiqatest.vercel.app/',
-    specPattern: 'cypress/e2e/**/*.feature',
+    specPattern: 'cypress/features/**/*.feature',
     supportFile: 'cypress/support/e2e.js',
     screenshotsFolder: 'cypress/screenshots',
     videosFolder: 'cypress/videos',

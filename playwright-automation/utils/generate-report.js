@@ -5,76 +5,31 @@ import { fileURLToPath } from 'node:url';
 const automationRoot = fileURLToPath(new URL('../', import.meta.url));
 const jsonPath = join(automationRoot, 'reports', 'cucumber-report.json');
 const htmlPath = join(automationRoot, 'reports', 'cucumber-report.html');
+const features = JSON.parse(await readFile(jsonPath, 'utf8'));
 
-function escapeHtml(value = '') {
-  return String(value)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
-function featureScenarios(feature) {
-  return feature.elements || feature.children || [];
-}
-
-function scenarioStatus(scenario) {
-  const statuses = (scenario.steps || [])
-    .map((step) => step.result?.status || step.result?.status?.toLowerCase())
-    .filter(Boolean);
-  if (statuses.includes('failed')) return 'failed';
-  if (statuses.includes('pending') || statuses.includes('undefined')) return 'pending';
-  if (statuses.includes('skipped')) return 'skipped';
-  return 'passed';
-}
-
-const source = await readFile(jsonPath, 'utf8').catch((error) => {
-  if (error.code === 'ENOENT') {
-    throw new Error('No JSON report found. Run npm test before generating the HTML report.');
-  }
-  throw error;
-});
-const features = JSON.parse(source);
-const scenarios = features.flatMap((feature) =>
-  featureScenarios(feature)
+const rows = features.map((feature) => {
+  const scenarios = (feature.elements || feature.children || [])
     .filter((scenario) => scenario.type !== 'background')
-    .map((scenario) => ({ feature, scenario, status: scenarioStatus(scenario) })),
-);
-const counts = scenarios.reduce(
-  (total, entry) => {
-    total[entry.status] = (total[entry.status] || 0) + 1;
-    return total;
-  },
-  {},
-);
-const rows = scenarios.map(({ feature, scenario, status }) => {
-  const steps = (scenario.steps || []).map((step) => {
-    const error = step.result?.error_message;
-    return `<li class="${escapeHtml(step.result?.status || '')}">${escapeHtml(step.keyword || '')}${escapeHtml(step.name)}${error ? `<pre>${escapeHtml(error)}</pre>` : ''}</li>`;
-  }).join('');
-  return `<section class="scenario ${escapeHtml(status)}"><h2>${escapeHtml(feature.name)} — ${escapeHtml(scenario.name)}</h2><p>Status: <strong>${escapeHtml(status)}</strong></p><ol>${steps}</ol></section>`;
-}).join('\n');
+    .map((scenario) => {
+      const statuses = (scenario.steps || []).map((step) => step.result?.status || '');
+      const status = statuses.includes('failed') ? 'failed'
+        : statuses.includes('pending') || statuses.includes('undefined') ? 'pending'
+          : statuses.includes('skipped') ? 'skipped'
+            : 'passed';
+      const steps = (scenario.steps || []).map((step) =>
+        `<li class="${step.result?.status || ''}">${step.keyword || ''}${step.name}</li>`
+      ).join('');
+      return `<section class="scenario ${status}"><h2>${feature.name} - ${scenario.name}</h2><ol>${steps}</ol></section>`;
+    }).join('');
+  return scenarios;
+}).join('');
 
-const html = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GobiTestLab Cucumber Report</title>
-  <style>
-    body{font:16px/1.5 system-ui,sans-serif;max-width:1000px;margin:2rem auto;padding:0 1rem;color:#172033}
-    .summary{display:flex;gap:1rem;flex-wrap:wrap}.scenario{border:1px solid #ccd3df;border-left:5px solid #718096;border-radius:6px;margin:1rem 0;padding:.5rem 1rem}
-    .passed{border-left-color:#16803c}.failed{border-left-color:#c53030}.pending,.skipped{border-left-color:#b7791f}
-    li.failed{color:#9b1c1c}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff0f0;padding:.75rem}
-  </style>
-</head>
-<body>
-  <h1>GobiTestLab Cucumber Report</h1>
-  <p class="summary">${Object.entries(counts).map(([status, count]) => `<span><strong>${count}</strong> ${escapeHtml(status)}</span>`).join('')}</p>
-  ${rows || '<p>No scenarios were executed.</p>'}
-</body>
-</html>`;
-
-await writeFile(htmlPath, html, 'utf8');
-console.log(`HTML report written to ${htmlPath}`);
+await writeFile(
+  htmlPath,
+  `<!doctype html><html><head><meta charset="utf-8"><title>GobiTestLab Playwright Cucumber Report</title>
+  <style>body{font:16px/1.5 system-ui,sans-serif;max-width:1000px;margin:2rem auto}
+  .scenario{border:1px solid #ccd;border-left:5px solid #718096;padding:.5rem 1rem;margin:1rem 0}
+  .passed{border-left-color:#16803c}.failed{border-left-color:#c53030}.pending,.skipped{border-left-color:#b7791f}</style>
+  </head><body><h1>GobiTestLab Playwright Cucumber Report</h1>${rows}</body></html>`,
+  'utf8',
+);

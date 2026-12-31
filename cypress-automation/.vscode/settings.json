@@ -1,0 +1,13 @@
+{
+  "cucumber.features": [
+    "cypress/features/**/*.feature"
+  ],
+  "cucumber.glue": [
+    "cypress/step-definitions/**/*.js"
+  ],
+  "files.associations": {
+    "*.feature": "cucumber"
+  },
+  "javascript.suggest.paths": true,
+  "javascript.preferences.importModuleSpecifier": "relative"
+}

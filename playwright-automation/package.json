@@ -3,20 +3,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "install:deps": "npm install",
     "test": "node utils/run-cucumber.js",
     "test:smoke": "node utils/run-cucumber.js --tags @smoke",
     "test:regression": "node utils/run-cucumber.js --tags @regression",
+    "test:boundary": "node utils/run-cucumber.js --tags @boundary",
     "test:api": "node utils/run-cucumber.js --tags @api",
     "test:feature": "node utils/run-cucumber.js --feature",
+    "trace:list": "node -e \"const fs=require('fs');console.log(fs.existsSync('traces')?fs.readdirSync('traces').filter(f=>f.endsWith('.zip')).join('\\n'):'No traces directory')\"",
     "report": "node utils/generate-report.js"
   },
   "devDependencies": {
     "@cucumber/cucumber": "^11.3.0",
-    "dotenv": "^16.6.1",
     "playwright": "^1.56.1"
-  },
-  "dependencies": {
-    "gobitestlab-playwright-cucumber": "file:"
   }
 }

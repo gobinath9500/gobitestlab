@@ -28,40 +28,40 @@ const LOCATORS = {
   ],
 };
 
-class FormValidationPage {
+class FormValidationMethods {
   visit() {
     cy.visitLab('form-validation-lab');
   }
 
   dateValue(date) {
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
-      date.getDate(),
-    ).padStart(2, '0')}`;
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   }
 
   fillValidForm() {
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
+    cy.fixture('form-validation.json').then((data) => {
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
 
-    LOCATORS.fullName().clear().type('Avery Automation');
-    LOCATORS.numericInput().clear().type('12345');
-    LOCATORS.alphaInput().clear().type('QAEngineer');
-    LOCATORS.specialInput().clear().type('qa@test');
-    LOCATORS.email().clear().type('avery@example.test');
-    LOCATORS.phone().clear().type('9876543210');
-    LOCATORS.password().clear().type('Test@123');
-    LOCATORS.confirmPassword().clear().type('Test@123');
-    LOCATORS.genderOther().check();
-    LOCATORS.skillPlaywright().check();
-    LOCATORS.skillApiTesting().check();
-    LOCATORS.country().select('India');
-    LOCATORS.department().select(['Quality Assurance', 'Development']);
-    LOCATORS.dob().clear().type(this.dateValue(yesterday));
-    LOCATORS.appointmentDate().clear().type(this.dateValue(tomorrow));
-    LOCATORS.address().clear().type('123 Automation Street, Test City');
-    LOCATORS.terms().check();
+      LOCATORS.fullName().clear().type(data.valid.fullName);
+      LOCATORS.numericInput().clear().type(data.valid.numeric);
+      LOCATORS.alphaInput().clear().type(data.valid.alpha);
+      LOCATORS.specialInput().clear().type(data.valid.special);
+      LOCATORS.email().clear().type(data.valid.email);
+      LOCATORS.phone().clear().type(data.valid.phone);
+      LOCATORS.password().clear().type(data.valid.password);
+      LOCATORS.confirmPassword().clear().type(data.valid.confirmPassword);
+      LOCATORS.genderOther().check();
+      LOCATORS.skillPlaywright().check();
+      LOCATORS.skillApiTesting().check();
+      LOCATORS.country().select(data.valid.country);
+      LOCATORS.department().select(data.valid.departments);
+      LOCATORS.dob().clear().type(this.dateValue(yesterday));
+      LOCATORS.appointmentDate().clear().type(this.dateValue(tomorrow));
+      LOCATORS.address().clear().type(data.valid.address);
+      LOCATORS.terms().check();
+    });
   }
 
   submitValidForm() {
@@ -74,7 +74,9 @@ class FormValidationPage {
   }
 
   enterInvalidEmail() {
-    LOCATORS.email().clear().type('invalid-email').blur();
+    cy.fixture('form-validation.json').then((data) => {
+      LOCATORS.email().clear().type(data.invalidEmail).blur();
+    });
   }
 
   enterFullNameLength(length) {
@@ -86,9 +88,7 @@ class FormValidationPage {
   }
 
   verifySuccessfulSubmission() {
-    LOCATORS.formSuccess()
-      .should('be.visible')
-      .and('contain.text', 'Form submitted successfully');
+    LOCATORS.formSuccess().should('be.visible').and('contain.text', 'Form submitted successfully');
   }
 
   verifyValidationSummary() {
@@ -97,26 +97,19 @@ class FormValidationPage {
   }
 
   verifyInvalidEmailError() {
-    LOCATORS.errors[1]()
-      .should('be.visible')
-      .and('contain.text', 'valid email address');
+    LOCATORS.errors[1]().should('be.visible').and('contain.text', 'valid email address');
   }
 
   verifyFullNameState(expectedState) {
-    LOCATORS.fullName().should(
-      'have.attr',
-      'aria-invalid',
-      String(expectedState === 'rejected'),
-    );
+    LOCATORS.fullName().should('have.attr', 'aria-invalid', String(expectedState === 'rejected'));
   }
 
   verifyPhoneState(expectedState) {
-    LOCATORS.phone().should(
-      'have.attr',
-      'aria-invalid',
-      String(expectedState === 'rejected'),
-    );
+    LOCATORS.phone().should('have.attr', 'aria-invalid', String(expectedState === 'rejected'));
   }
 }
 
-module.exports = new FormValidationPage();
+module.exports = {
+  formValidationMethods: new FormValidationMethods(),
+  FormValidationMethods,
+};

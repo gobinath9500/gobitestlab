@@ -1,5 +1,8 @@
 {
   "recommendations": [
-    "CucumberOpen.cucumber-official"
+    "cucumberopen.cucumber-official"
+  ],
+  "unwantedRecommendations": [
+    "alexkrechik.cucumberautocomplete"
   ]
 }

@@ -1,46 +1,46 @@
 const { Given, When, Then } = require('@badeball/cypress-cucumber-preprocessor');
-const formValidationPage = require('../../pages/form-validation.page');
+const { formValidationMethods } = require('../methods/form-validation.methods.js');
 
 Given('I open the Form Validation Lab', () => {
-  formValidationPage.visit();
+  formValidationMethods.visit();
 });
 
 When('I complete the form with valid data and submit it', () => {
-  formValidationPage.submitValidForm();
+  formValidationMethods.submitValidForm();
 });
 
 When('I submit the form without entering any values', () => {
-  formValidationPage.submitEmptyForm();
+  formValidationMethods.submitEmptyForm();
 });
 
 When('I enter an invalid email address', () => {
-  formValidationPage.enterInvalidEmail();
+  formValidationMethods.enterInvalidEmail();
 });
 
 When('I enter a full name of {int} characters', (length) => {
-  formValidationPage.enterFullNameLength(length);
+  formValidationMethods.enterFullNameLength(length);
 });
 
 When('I enter a phone number of {int} digits', (digits) => {
-  formValidationPage.enterPhoneLength(digits);
+  formValidationMethods.enterPhoneLength(digits);
 });
 
 Then('the form should submit successfully', () => {
-  formValidationPage.verifySuccessfulSubmission();
+  formValidationMethods.verifySuccessfulSubmission();
 });
 
 Then('the form should show its validation summary', () => {
-  formValidationPage.verifyValidationSummary();
+  formValidationMethods.verifyValidationSummary();
 });
 
 Then('the email field should show an invalid-format error', () => {
-  formValidationPage.verifyInvalidEmailError();
+  formValidationMethods.verifyInvalidEmailError();
 });
 
 Then('the full name should be {string}', (expectedState) => {
-  formValidationPage.verifyFullNameState(expectedState);
+  formValidationMethods.verifyFullNameState(expectedState);
 });
 
 Then('the phone number should be {string}', (expectedState) => {
-  formValidationPage.verifyPhoneState(expectedState);
+  formValidationMethods.verifyPhoneState(expectedState);
 });

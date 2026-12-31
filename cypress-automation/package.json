@@ -4,12 +4,23 @@
   "version": "1.0.0",
   "scripts": {
     "test": "cypress run",
+    "test:headed": "cypress open",
+    "test:smoke": "cypress run --env tags=\"@smoke\"",
+    "test:regression": "cypress run --env tags=\"@regression\"",
+    "test:boundary": "cypress run --env tags=\"@boundary\"",
     "test:chrome": "cypress run --browser chrome",
     "test:firefox": "cypress run --browser firefox",
     "test:edge": "cypress run --browser edge",
-    "test:form": "cypress run --spec cypress/e2e/form-validation/form-validation.feature",
-    "test:popup": "cypress run --spec cypress/e2e/popup-modal/popup-modal.feature",
+    "test:form": "cypress run --spec cypress/features/form-validation.feature",
+    "test:popup": "cypress run --spec cypress/features/popup-modal.feature",
     "test:feature": "cypress run --spec"
+  },
+  "@badeball/cypress-cucumber-preprocessor": {
+    "stepDefinitions": [
+      "cypress/step-definitions/**/*.js"
+    ],
+    "filterSpecs": true,
+    "omitFiltered": true
   },
   "devDependencies": {
     "@badeball/cypress-cucumber-preprocessor": "^28.0.1",

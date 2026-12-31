@@ -6,14 +6,17 @@ export class AutomationWorld extends World {
   page;
   apiRequest;
 
-  /** @type {import('../pages/form-validation.methods.js').FormValidationMethods} */
+  /** @type {import('../methods/form-validation.methods.js').FormValidationMethods} */
   formPage;
 
-  /** @type {import('../pages/authentication.methods.js').AuthenticationMethods} */
+  /** @type {import('../methods/authentication.methods.js').AuthenticationMethods} */
   authenticationPage;
 
-  /** @type {import('../pages/api-testing-pending.methods.js').ApiTestingMethods} */
+  /** @type {import('../methods/api-testing-pending.methods.js').ApiTestingMethods} */
   apiTesting;
+
+  /** @type {import('../methods/popup-modal.methods.js').PopupModalMethods} */
+  popupModalPage;
 }
 
 setWorldConstructor(AutomationWorld);

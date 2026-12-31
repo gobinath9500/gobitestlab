@@ -4,23 +4,14 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const automationRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const cucumberCli = join(
-  automationRoot,
-  'node_modules',
-  '@cucumber',
-  'cucumber',
-  'bin',
-  'cucumber.js',
-);
+const cucumberCli = join(automationRoot, 'node_modules', '@cucumber', 'cucumber', 'bin', 'cucumber.js');
 const args = process.argv.slice(2);
 let featurePath = 'features';
 
 if (args[0] === '--feature') {
   args.shift();
   featurePath = args.shift();
-  if (!featurePath) {
-    throw new Error('Provide a feature file, for example features/form-validation.feature.');
-  }
+  if (!featurePath) throw new Error('Provide a feature file.');
 }
 
 const explicitlyRunningApi = args.some((argument) => argument.includes('@api'))
@@ -34,7 +25,8 @@ for (const reportPath of [jsonReport, htmlReport]) {
   if (existsSync(reportPath)) rmSync(reportPath);
 }
 
-const cucumberArgs = [
+const result = spawnSync(process.execPath, [
+  cucumberCli,
   featurePath,
   '--import',
   'support/**/*.js',
@@ -45,20 +37,18 @@ const cucumberArgs = [
   '--format',
   'json:reports/cucumber-report.json',
   ...args,
-];
-const result = spawnSync(process.execPath, [cucumberCli, ...cucumberArgs], {
+], {
   cwd: automationRoot,
   env: process.env,
   stdio: 'inherit',
 });
 
 if (existsSync(jsonReport)) {
-  const reportResult = spawnSync(process.execPath, [join(automationRoot, 'utils', 'generate-report.js')], {
+  spawnSync(process.execPath, [join(automationRoot, 'utils', 'generate-report.js')], {
     cwd: automationRoot,
     env: process.env,
     stdio: 'inherit',
   });
-  if (reportResult.status !== 0) process.exitCode = reportResult.status ?? 1;
 }
 
 if (result.error) throw result.error;

@@ -1,130 +1,130 @@
 const { Given, When, Then } = require('@badeball/cypress-cucumber-preprocessor');
-const popupModalPage = require('../../pages/popup-modal.page');
+const { popupModalMethods } = require('../methods/popup-modal.methods.js');
 
 Given('I open the Popup and Modal Lab', () => {
-  popupModalPage.visit();
+  popupModalMethods.visit();
 });
 
 When('I show and accept the alert popup', () => {
-  popupModalPage.showAndAcceptAlert();
+  popupModalMethods.showAndAcceptAlert();
 });
 
 Then('the alert should be handled', () => {
-  popupModalPage.verifyAlertHandled();
+  popupModalMethods.verifyAlertHandled();
 });
 
 When('I accept the confirmation popup', () => {
-  popupModalPage.acceptConfirmation();
+  popupModalMethods.acceptConfirmation();
 });
 
 When('I cancel the confirmation popup', () => {
-  popupModalPage.cancelConfirmation();
+  popupModalMethods.cancelConfirmation();
 });
 
 Then('the confirmation result should be {string}', (result) => {
-  popupModalPage.verifyConfirmationResult(result);
+  popupModalMethods.verifyConfirmationResult(result);
 });
 
 When('I submit {string} to the prompt popup', (response) => {
-  popupModalPage.submitPrompt(response);
+  popupModalMethods.submitPrompt(response);
 });
 
 Then('the prompt result should be {string}', (result) => {
-  popupModalPage.verifyPromptResult(result);
+  popupModalMethods.verifyPromptResult(result);
 });
 
 When('I cancel the prompt popup', () => {
-  popupModalPage.cancelPrompt();
+  popupModalMethods.cancelPrompt();
 });
 
 When('I open the custom modal', () => {
-  popupModalPage.openCustomModal();
+  popupModalMethods.openCustomModal();
 });
 
 When('I close the custom modal using the close button', () => {
-  popupModalPage.closeCustomModalWithButton();
+  popupModalMethods.closeCustomModalWithButton();
 });
 
 When('I press Escape', () => {
-  popupModalPage.pressEscape();
+  popupModalMethods.pressEscape();
 });
 
 When('I click outside the custom modal', () => {
-  popupModalPage.clickOutsideCustomModal();
+  popupModalMethods.clickOutsideCustomModal();
 });
 
 Then('the custom modal should be closed', () => {
-  popupModalPage.verifyCustomModalClosed();
+  popupModalMethods.verifyCustomModalClosed();
 });
 
 When('I open the delete confirmation and cancel', () => {
-  popupModalPage.cancelDelete();
+  popupModalMethods.cancelDelete();
 });
 
 Then('the item list should remain unchanged', () => {
-  popupModalPage.verifyItemListUnchanged();
+  popupModalMethods.verifyItemListUnchanged();
 });
 
 When('I confirm item deletion', () => {
-  popupModalPage.confirmDelete();
+  popupModalMethods.confirmDelete();
 });
 
 Then('the delete success should be shown', () => {
-  popupModalPage.verifyDeleteSuccess();
+  popupModalMethods.verifyDeleteSuccess();
 });
 
 When('I reset the deleted item', () => {
-  popupModalPage.resetDeletedItem();
+  popupModalMethods.resetDeletedItem();
 });
 
 Then('the item list should be restored', () => {
-  popupModalPage.verifyItemListRestored();
+  popupModalMethods.verifyItemListRestored();
 });
 
 When('I open the login modal', () => {
-  popupModalPage.openLoginModal();
+  popupModalMethods.openLoginModal();
 });
 
 When('I submit the login form with empty values', () => {
-  popupModalPage.submitEmptyLogin();
+  popupModalMethods.submitEmptyLogin();
 });
 
 Then('the login email error should be {string}', (message) => {
-  popupModalPage.verifyLoginEmailError(message);
+  popupModalMethods.verifyLoginEmailError(message);
 });
 
 Then('the login password error should be {string}', (message) => {
-  popupModalPage.verifyLoginPasswordError(message);
+  popupModalMethods.verifyLoginPasswordError(message);
 });
 
 When('I submit {string} and {string}', (email, password) => {
-  popupModalPage.submitLogin(email, password);
+  popupModalMethods.submitLogin(email, password);
 });
 
 When('I enter {string} and {string} in the login modal', (email, password) => {
-  popupModalPage.enterLoginCredentials(email, password);
+  popupModalMethods.enterLoginCredentials(email, password);
 });
 
 Then('the login modal should reject the credentials', () => {
-  popupModalPage.verifyRejectedCredentials();
+  popupModalMethods.verifyRejectedCredentials();
 });
 
 Then('the login modal should show a successful login', () => {
-  popupModalPage.verifySuccessfulLogin();
+  popupModalMethods.verifySuccessfulLogin();
 });
 
 When('I toggle the login password visibility', () => {
-  popupModalPage.toggleLoginPasswordVisibility();
+  popupModalMethods.toggleLoginPasswordVisibility();
 });
 
 Then('the login password field should use the {string} type', (type) => {
-  popupModalPage.verifyLoginPasswordType(type);
+  popupModalMethods.verifyLoginPasswordType(type);
 });
 
 When('I show each toast notification', () => {
-  popupModalPage.showAndDismissToasts();
+  popupModalMethods.showAndDismissToasts();
 });
 
 Then('each toast should be shown and dismissed', () => {
-  popupModalPage.verifyToastsDismissed();
+  popupModalMethods.verifyToastsDismissed();
 });

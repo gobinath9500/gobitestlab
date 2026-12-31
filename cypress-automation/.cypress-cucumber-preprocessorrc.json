@@ -1,0 +1,7 @@
+{
+  "stepDefinitions": [
+    "cypress/step-definitions/**/*.js"
+  ],
+  "filterSpecs": true,
+  "omitFiltered": true
+}

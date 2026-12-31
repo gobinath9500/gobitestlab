@@ -1,131 +1,100 @@
 import { Given, When, Then } from '@cucumber/cucumber';
+import { AuthenticationMethods } from '../methods/authentication.methods.js';
 
 /** @typedef {import('../support/world.js').AutomationWorld} AutomationWorld */
 
-Given(
-  'I open the Authentication login page',
-  /** @this {AutomationWorld} */
+Given('I open the Playwright Authentication login page',
+  /** @this {import('../support/world.js').AutomationWorld} */
   async function () {
-    await this.authenticationPage.openLogin();
-  },
-);
+  await this.authenticationPage.openLogin();
+});
 
-Given(
-  'I open the Authentication registration page',
+Given('I open the Playwright Authentication registration page',
   /** @this {AutomationWorld} */
   async function () {
-    await this.authenticationPage.openRegistration();
-  },
-);
+  await this.authenticationPage.openRegistration();
+});
 
-When(
-  'I submit sign in with the demo credentials',
+When('I submit the Playwright sign in with the demo credentials',
   /** @this {AutomationWorld} */
   async function () {
-    await this.authenticationPage.submitDemoLogin();
-  },
-);
+  await this.authenticationPage.submitDemoLogin();
+});
 
-When(
-  'I submit sign in with invalid credentials',
+When('I submit the Playwright sign in with invalid credentials',
   /** @this {AutomationWorld} */
   async function () {
-    await this.authenticationPage.submitInvalidLogin();
-  },
-);
+  await this.authenticationPage.submitInvalidLogin();
+});
 
-When(
-  'I submit sign in with empty credentials',
+When('I submit the Playwright sign in with empty credentials',
   /** @this {AutomationWorld} */
   async function () {
-    await this.authenticationPage.submitEmptyLogin();
-  },
-);
+  await this.authenticationPage.submitEmptyLogin();
+});
 
-When(
-  'I register with the valid 8-character password',
+When('I register in Playwright with the valid 8-character password',
   /** @this {AutomationWorld} */
   async function () {
-    await this.authenticationPage.registerWithMinimumPassword();
-  },
-);
+  await this.authenticationPage.registerWithMinimumPassword();
+});
 
-When(
-  'I register with a 7-character password',
+When('I register in Playwright with a 7-character password',
   /** @this {AutomationWorld} */
   async function () {
-    await this.authenticationPage.registerWithShortPassword();
-  },
-);
+  await this.authenticationPage.registerWithShortPassword();
+});
 
-When(
-  'I register with mismatched passwords',
+When('I register in Playwright with mismatched passwords',
   /** @this {AutomationWorld} */
   async function () {
-    await this.authenticationPage.registerWithMismatchedPasswords();
-  },
-);
+  await this.authenticationPage.registerWithMismatchedPasswords();
+});
 
-Then(
-  'the sign-in page should show the required-field errors',
+Then('the Playwright welcome page should identify the demo user',
   /** @this {AutomationWorld} */
   async function () {
-    await this.authenticationPage.verifyLoginRequiredFieldErrors();
-  },
-);
+  await this.authenticationPage.verifyDemoUserWelcome();
+});
 
-Then(
-  'the sign-in page should reject the credentials',
+When('I log out of Playwright',
   /** @this {AutomationWorld} */
   async function () {
-    await this.authenticationPage.verifyLoginCredentialsRejected();
-  },
-);
+  await this.authenticationPage.logOut();
+});
 
-Then(
-  'the welcome page should identify the demo user',
+Then('the Playwright sign-in page should be shown',
   /** @this {AutomationWorld} */
   async function () {
-    await this.authenticationPage.verifyDemoUserWelcome();
-  },
-);
+  await this.authenticationPage.verifyLoginPageVisible();
+});
 
-When(
-  'I log out',
+Then('the Playwright sign-in page should reject the credentials',
   /** @this {AutomationWorld} */
   async function () {
-    await this.authenticationPage.logOut();
-  },
-);
+  await this.authenticationPage.verifyLoginCredentialsRejected();
+});
 
-Then(
-  'the sign-in page should be shown',
+Then('the Playwright sign-in page should show the required-field errors',
   /** @this {AutomationWorld} */
   async function () {
-    await this.authenticationPage.verifyLoginPageVisible();
-  },
-);
+  await this.authenticationPage.verifyLoginRequiredFieldErrors();
+});
 
-Then(
-  'the registration should be confirmed',
+Then('the Playwright registration should be confirmed',
   /** @this {AutomationWorld} */
   async function () {
-    await this.authenticationPage.verifyRegistrationConfirmed();
-  },
-);
+  await this.authenticationPage.verifyRegistrationConfirmed();
+});
 
-Then(
-  'the registration password should be rejected',
+Then('the Playwright registration password should be rejected',
   /** @this {AutomationWorld} */
   async function () {
-    await this.authenticationPage.verifyRegistrationPasswordRejected();
-  },
-);
+  await this.authenticationPage.verifyRegistrationPasswordRejected();
+});
 
-Then(
-  'the registration confirmation should be rejected',
+Then('the Playwright registration confirmation should be rejected',
   /** @this {AutomationWorld} */
   async function () {
-    await this.authenticationPage.verifyRegistrationConfirmationRejected();
-  },
-);
+  await this.authenticationPage.verifyRegistrationConfirmationRejected();
+});

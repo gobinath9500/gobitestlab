@@ -1,34 +1,34 @@
 import { After, Before, Status, setDefaultTimeout } from '@cucumber/cucumber';
 import { randomUUID } from 'node:crypto';
-import { chromium, firefox, webkit, request } from 'playwright';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { chromium, firefox, webkit, request } from 'playwright';
 import { config } from './config.js';
-import { FormValidationMethods } from '../pages/form-validation.methods.js';
-import { AuthenticationMethods } from '../pages/authentication.methods.js';
-import { ApiTestingMethods } from '../pages/api-testing-pending.methods.js';
+import { FormValidationMethods } from '../methods/form-validation.methods.js';
+import { AuthenticationMethods } from '../methods/authentication.methods.js';
+import { PopupModalMethods } from '../methods/popup-modal.methods.js';
+import { ApiTestingMethods } from '../methods/api-testing-pending.methods.js';
 
 const browserTypes = { chromium, firefox, webkit };
 const automationRoot = fileURLToPath(new URL('../', import.meta.url));
+setDefaultTimeout(config.defaultTimeout);
 
-setDefaultTimeout(30_000);
-
-Before(
-  /** @this {import('./world.js').AutomationWorld} */
-  async function () {
-    this.browser = await browserTypes[config.browserName].launch({
-      headless: Boolean(process.env.CI),
-    });
-    this.context = await this.browser.newContext();
+Before(async function () {
+  this.browser = await browserTypes[config.browserName].launch({
+    headless: config.headless,
+  });
+  this.context = await this.browser.newContext({ viewport: config.viewport });
+  if (config.traceMode !== 'off') {
     await this.context.tracing.start({ screenshots: true, snapshots: true, sources: true });
-    this.page = await this.context.newPage();
-    this.apiRequest = await request.newContext({ baseURL: config.baseURL });
-    this.formPage = new FormValidationMethods(this.page, config.baseURL);
-    this.authenticationPage = new AuthenticationMethods(this.page, config.baseURL);
-    this.apiTesting = new ApiTestingMethods();
-  },
-);
+  }
+  this.page = await this.context.newPage();
+  this.apiRequest = await request.newContext({ baseURL: config.baseURL });
+  this.formPage = new FormValidationMethods(this.page, config.baseURL);
+  this.authenticationPage = new AuthenticationMethods(this.page, config.baseURL);
+  this.popupModalPage = new PopupModalMethods(this.page, config.baseURL);
+  this.apiTesting = new ApiTestingMethods();
+});
 
 After(async function ({ pickle, result }) {
   const failed = result?.status === Status.FAILED;
@@ -36,19 +36,24 @@ After(async function ({ pickle, result }) {
   const suffix = `${Date.now()}-${randomUUID()}-${slug}`;
 
   try {
-    if (failed && this.page) {
-      const screenshotDirectory = join(automationRoot, 'screenshots');
-      await mkdir(screenshotDirectory, { recursive: true });
-      const screenshotPath = join(screenshotDirectory, `${suffix}.png`);
-      const screenshot = await this.page.screenshot({ path: screenshotPath, fullPage: true });
-      await this.attach(screenshot, 'image/png');
+    if (failed && this.page && config.screenshotOnFailure) {
+      const directory = join(automationRoot, 'screenshots');
+      await mkdir(directory, { recursive: true });
+      await this.page.screenshot({
+        path: join(directory, `${suffix}.png`),
+        fullPage: true,
+      });
     }
 
-    if (this.context) {
-      if (failed) {
-        const traceDirectory = join(automationRoot, 'traces');
-        await mkdir(traceDirectory, { recursive: true });
-        await this.context.tracing.stop({ path: join(traceDirectory, `${suffix}.zip`) });
+    if (this.context && config.traceMode !== 'off') {
+      if (failed && config.traceMode !== 'off') {
+        const directory = join(automationRoot, 'traces');
+        await mkdir(directory, { recursive: true });
+        await this.context.tracing.stop({ path: join(directory, `${suffix}.zip`) });
+      } else if (config.traceMode === 'always') {
+        const directory = join(automationRoot, 'traces');
+        await mkdir(directory, { recursive: true });
+        await this.context.tracing.stop({ path: join(directory, `${suffix}.zip`) });
       } else {
         await this.context.tracing.stop();
       }

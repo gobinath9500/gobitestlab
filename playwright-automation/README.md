@@ -1,92 +1,167 @@
 # GobiTestLab Playwright + Cucumber
 
-Browser automation is isolated in this folder. The existing React/Vite website and its root dependencies are unchanged.
+Independent Playwright Cucumber BDD framework.
 
-## Inspection and initial scope
+## Navigate to this framework
 
-- The website uses React Router's hash routes. The two automated modules are `/#/form-validation-lab` and `/#/authentication-lab/login`.
-- Form Validation implements required-field, email, phone, name-length, password, selection, date, address, and terms validation.
-- Authentication uses the browser-only demo account `demo@test.com` / `Test@123`. Login/logout and registration feedback are local demonstrations; registration does not create reusable credentials.
-- The API Testing Lab is an in-browser, in-memory request simulator, not an HTTP API. The `@api` scenario is explicitly pending until a real endpoint exists; `APIRequestContext` is initialized for future HTTP scenarios.
-- Dashboard metadata marks Tables & Pagination and File Upload as coming soon. The remaining labs contain local interactive demo logic, but their UI scenarios are deferred to a later automation pass.
+Open a Command Prompt or PowerShell at the repository root:
 
-## Architecture
+```bat
+cd /d C:\Users\Gobi\gobitestlab
+cd playwright-automation
+```
 
-- Each implemented UI feature has a `.feature` file under `features/`, a feature-specific `.steps.js` file under `step-definitions/`, and a page-object `.methods.js` file under `pages/`.
-- Methods files declare Playwright locators in the constructor, followed by browser actions and Playwright `expect` assertions. The Cucumber World receives each methods-class instance from `support/hooks.js`.
-- The API feature has the same feature-specific layout, but remains pending because the lab has no HTTP endpoint. Its page-object methods class only returns Cucumber's pending status.
-- `support/`: environment configuration, Cucumber World, and browser/context/page/API lifecycle hooks.
-- `utils/`: Cucumber process/report utilities.
-- `reports/`, `screenshots/`, `traces/`: generated output locations.
+PowerShell from the repository root:
 
-Each scenario gets a fresh Chromium browser, context, page, and Playwright `APIRequestContext`. A failure saves and attaches a screenshot and writes a Playwright trace ZIP; successful scenarios discard their traces.
+```powershell
+cd C:\Users\Gobi\gobitestlab\playwright-automation
+```
 
-## Installation and configuration
+All commands below assume the current directory is:
 
-From this directory:
+```text
+C:\Users\Gobi\gobitestlab\playwright-automation
+```
 
-```sh
-npm run install:deps
+## Folder structure
+
+```text
+playwright-automation/
+├── features/
+│   ├── form-validation.feature
+│   ├── authentication.feature
+│   ├── popup-modal.feature
+│   └── api-testing-pending.feature
+├── step-definitions/
+│   ├── form-validation.steps.js
+│   ├── authentication.steps.js
+│   ├── popup-modal.steps.js
+│   └── api-testing-pending.steps.js
+├── methods/
+│   ├── form-validation.methods.js
+│   ├── authentication.methods.js
+│   ├── popup-modal.methods.js
+│   └── api-testing-pending.methods.js
+├── support/
+│   ├── config.js
+│   ├── world.js
+│   └── hooks.js
+├── utils/
+│   ├── run-cucumber.js
+│   └── generate-report.js
+├── reports/
+├── screenshots/
+├── traces/
+├── jsconfig.json
+├── playwright.config.js
+└── package.json
+```
+
+## Installation
+
+```bat
+npm ci
+npx playwright install chromium firefox webkit
+```
+
+Install only Chromium:
+
+```bat
 npx playwright install chromium
 ```
 
-Copy `.env.example` to `.env` and set `BASE_URL` and `BROWSER` if needed. The default URL is `https://gobitestlab.vercel.app`; `BROWSER` defaults to `chromium` and accepts `firefox` or `webkit` when their browsers are installed.
+Install only Firefox or WebKit:
 
-To run against a local checkout, start Vite from the repository root in another terminal:
-
-```sh
-npm run dev
+```bat
+npx playwright install firefox
+npx playwright install webkit
 ```
 
-Use the local URL printed by Vite for `BASE_URL` in `playwright-automation/.env` (normally `http://localhost:5173`). The GitHub Actions workflow starts Vite on port 4173 and sets that URL explicitly.
+## Run all tests
 
-## Running tests
+No environment variables are required. Change browser, URL, headed mode or trace mode in
+`playwright.config.js`, then run from `C:\Users\Gobi\gobitestlab\playwright-automation`:
 
-```sh
+```bat
 npm test
+```
+
+## Run individual feature files
+
+```bat
+npm run test:feature -- features/form-validation.feature
+npm run test:feature -- features/authentication.feature
+npm run test:feature -- features/popup-modal.feature
+npm run test:feature -- features/api-testing-pending.feature
+```
+
+## Run tags
+
+```bat
 npm run test:smoke
 npm run test:regression
+npm run test:boundary
 npm run test:api
-npm run test:feature -- features/form-validation.feature
+node utils/run-cucumber.js --tags "@smoke"
+node utils/run-cucumber.js --tags "@regression"
+node utils/run-cucumber.js --tags "@boundary"
+node utils/run-cucumber.js --tags "@smoke and @regression"
+```
+
+The API feature is intentionally pending until a real HTTP endpoint exists.
+
+## Headed mode
+
+Headed/headless mode is configured in `playwright.config.js`.
+Set `headless: true` for headless mode or `headless: false` for headed mode.
+
+## Base URL
+
+Set `baseURL` in `playwright.config.js`.
+
+## Feature-to-method navigation
+
+Open only the `playwright-automation` folder in VS Code from the repository root:
+
+```bat
+code playwright-automation
+```
+
+This keeps Playwright feature and glue paths isolated from Cypress.
+
+```text
+features/*.feature
+  -> step-definitions/*.steps.js
+  -> methods/*.methods.js
+```
+
+Install the recommended `CucumberOpen.cucumber-official` extension.
+
+- Feature files: `features/**/*.feature`
+- Step definitions: `step-definitions/**/*.js`
+- Methods: `methods/**/*.js`
+
+Ctrl+click or use Go to Definition on a feature step to open its step definition.
+Ctrl+click or use Go to Definition on a method call or imported class to open the implementation method.
+
+## Reports and traces
+
+Trace behavior is configured in `playwright.config.js` through `traceMode`.
+
+Trace modes:
+
+- `retain-on-failure`: save a trace only when a scenario fails.
+- `always`: save a trace for every scenario.
+- `off`: do not collect traces.
+
+```bat
 npm run report
+start reports\cucumber-report.html
+dir /s /b traces\*.zip
+npx playwright show-trace traces\<trace-file>.zip
 ```
 
-`test:api` currently reports its intentionally pending scenario rather than claiming the browser-only mock is an HTTP service. HTML and Cucumber JSON reports are generated after each run in `reports/`.
+## CI/CD
 
-The regular, smoke, regression, and individual non-API runs exclude scenarios tagged `@pending`, so the known API limitation does not fail CI or masquerade as a passing test. Running `npm run test:api` includes the pending scenario and exits non-zero until an HTTP endpoint is available.
-
-## Adding scenarios
-
-1. Add a `.feature` file under `features/` using Given/When/Then and meaningful `@smoke`, `@regression`, or `@boundary` tags.
-2. Add matching step mappings in the feature-specific `.steps.js` file under `step-definitions/`.
-3. Keep locators, browser interactions, and Playwright assertions in the corresponding `.methods.js` page-object file under `pages/`.
-4. Keep scenario-specific values in the relevant methods file. Do not add a scenario that pretends a feature or service exists when it does not.
-
-The Cucumber World receives browser, context, page, methods-class instances, and `apiRequest` in `support/hooks.js`. Hooks start and close these resources per scenario and preserve failure diagnostics.
-
-## Reports and debugging
-
-Open `reports/cucumber-report.html` in a browser for a readable scenario/step summary; `reports/cucumber-report.json` contains the machine-readable Cucumber report. On failure, inspect the attached screenshot under `screenshots/` and open the matching `.zip` from `traces/` with Playwright Trace Viewer:
-
-```sh
-npx playwright show-trace traces/<scenario-trace>.zip
-```
-
-Use `BASE_URL` to switch between the deployed website and local Vite. Cucumber step timeouts are 30 seconds; interactions rely on Playwright locator auto-waiting rather than fixed sleeps.
-
-## GitHub Actions
-
-`.github/workflows/playwright-cucumber.yml` installs the root website dependencies and this folder's automation dependencies, installs Chromium, starts Vite, waits for its HTTP response, and runs Cucumber against localhost. JSON/HTML reports, failure screenshots, and traces are uploaded as workflow artifacts even when scenarios fail. The workflow does not modify or replace the Vercel deployment configuration.
-
-//RUN COMMENT 
-cd C:\Users\Gobi\gobitestlab\playwright-automation
-npm run test:feature -- features\authentication.feature
-npm test -- --tags "@smoke"
-
-View Playwright traces
-After a failed scenario, traces are saved in:
-playwright-automation\traces\
-
-
-parallel:
-C:\Users\Gobi\gobitestlab\playwright-automation>npm test -- --parallel 5
+- GitHub Actions: `.github/workflows/playwright-tests.yml`
+- Jenkins: `Jenkinsfile-playwright`
