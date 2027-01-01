@@ -9,6 +9,15 @@ The same application is tested by two independent BDD automation frameworks:
 - **Cypress + Cucumber**: `cypress-automation/`
 - **Playwright + Cucumber**: `playwright-automation/`
 
+## Website link
+
+The published GobiTestLab website is:
+
+**https://gobiqatest.vercel.app/**
+
+`http://localhost:5173` is only the local development address created when running
+the website from this repository with `npm run dev`. It is not the published website.
+
 ## Technology stack
 
 - React 18
@@ -40,7 +49,7 @@ npm ci
 npm run dev
 ```
 
-The default Vite address is `http://localhost:5173`.
+The default local Vite address is `http://localhost:5173`.
 
 To start the website on the fixed address used by automation and CI:
 
