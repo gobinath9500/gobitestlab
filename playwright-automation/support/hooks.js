@@ -4,7 +4,7 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, firefox, webkit, request } from 'playwright';
-import { config } from './config.js';
+import config from '../playwright.config.js';
 import { FormValidationMethods } from '../methods/form-validation.methods.js';
 import { AuthenticationMethods } from '../methods/authentication.methods.js';
 import { PopupModalMethods } from '../methods/popup-modal.methods.js';

@@ -43,7 +43,6 @@ playwright-automation/
 │   ├── popup-modal.methods.js
 │   └── api-testing-pending.methods.js
 ├── support/
-│   ├── config.js
 │   ├── world.js
 │   └── hooks.js
 ├── utils/
